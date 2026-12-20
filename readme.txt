@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,7 +147,14 @@ PHP, JavaScript, and CSS sources are included in the plugin. No build step is re
 2. Entry inbox with traffic source, status, and export controls.
 3. Email settings and optional attribution and analytics controls.
 
+== Optional MRNWP support service ==
+
+Administrators can request a private ticket at [MRNWP](https://mrnwp.ir/support/). Requesting a sign-in code sends email and product to MRNWP. Guest submission needs no code. Sending a ticket shares email, name, URL, subject, messages and optional versions. Confirming the email link connects the ticket to the existing MRNWP account or creates a subscriber account. Checking public notices sends the product identifier. Automatic notice checks occur only when opted in on the support screen in this browser. The service receives the browser IP for these requests. No connection is needed for normal operation. [Privacy](https://mrnwp.ir/privacy/)
+
 == Changelog ==
+
+= 1.6.0 =
+* Added optional private tickets and product notices.
 
 = 1.5.1 =
 * Use English source strings and bundle the Persian translation for the WordPress locale.
