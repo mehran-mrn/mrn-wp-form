@@ -55,6 +55,18 @@ final class Admin {
 		add_submenu_page( self::PAGE, __( 'New form', 'mrn-forms' ), __( 'New form', 'mrn-forms' ), $capability, self::PAGE . '-builder', array( $this, 'render_builder' ) );
 		add_submenu_page( self::PAGE, __( 'Inbox', 'mrn-forms' ), __( 'Inbox', 'mrn-forms' ), $capability, self::PAGE . '-entries', array( $this, 'render_entries' ) );
 		add_submenu_page( self::PAGE, __( 'MRN Forms settings', 'mrn-forms' ), __( 'Settings', 'mrn-forms' ), $capability, self::PAGE . '-settings', array( $this, 'render_settings' ) );
+		add_submenu_page(
+			'mrn-form',
+			'پشتیبانی',
+			'پشتیبانی',
+			'manage_options',
+			'mrn-form-support',
+			function () {
+				$this->header( 'support' );
+				do_action( 'mrns_render_forms' );
+				$this->footer();
+			}
+		);
 	}
 
 	/**
@@ -810,6 +822,7 @@ final class Admin {
 			'builder'   => array( self::PAGE . '-builder', __( 'Form builder', 'mrn-forms' ) ),
 			'entries'   => array( self::PAGE . '-entries', __( 'Inbox', 'mrn-forms' ) ),
 			'settings'  => array( self::PAGE . '-settings', __( 'Settings', 'mrn-forms' ) ),
+			'support'   => array( self::PAGE . '-support', 'پشتیبانی' ),
 		);
 		?>
 		<div class="wrap mrnf-admin" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
