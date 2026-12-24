@@ -1431,3 +1431,15 @@ msgstr "مقدار باید حداکثر %s باشد."
 #: includes/class-validator.php:221
 msgid "The entered value does not match the expected pattern."
 msgstr "مقدار واردشده با الگوی مورد انتظار مطابقت ندارد."
+
+msgid "Selection style"
+msgstr "شیوهٔ انتخاب"
+
+msgid "Standard dropdown"
+msgstr "فهرست کشویی معمولی"
+
+msgid "Dialog (bottom sheet on mobile)"
+msgstr "پنجرهٔ انتخاب (از پایین در موبایل)"
+
+msgid "Clear selection"
+msgstr "پاک کردن انتخاب"

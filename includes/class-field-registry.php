@@ -139,6 +139,7 @@ final class Field_Registry {
 		$field['width']       = in_array( (string) $field['width'], array( '25', '33', '50', '66', '75', '100' ), true ) ? (string) $field['width'] : '100';
 		$field['content']     = 'html' === $type ? wp_kses_post( $field['content'] ) : sanitize_text_field( $field['content'] );
 		$field['choices']     = self::sanitize_choices( (array) $field['choices'] );
+		$field['selectMode']  = 'select' === $type && 'dialog' === ( $input['selectMode'] ?? '' ) ? 'dialog' : 'native';
 		$field['validation']  = self::sanitize_validation( (array) $field['validation'] );
 		$field['condition']   = self::sanitize_condition( (array) $field['condition'] );
 

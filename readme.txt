@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -152,6 +152,9 @@ PHP, JavaScript, and CSS sources are included in the plugin. No build step is re
 Administrators can submit tickets without an email code. Submission sends the administrator name, email, site URL, product, subject and message to [MRNWP](https://mrnwp.ir/support/). Conversations and private ticket keys are stored in the site database and shared by site administrators. Opening or replying to a ticket contacts MRNWP only for that conversation. The list and search are local. Notice checks send the product identifier and automatic checks are opt-in. MRNWP receives the server IP. This service is optional. [Privacy](https://mrnwp.ir/privacy/)
 
 == Changelog ==
+
+= 1.9.0 =
+* Select fields now offer an optional selection dialog that opens as a bottom sheet on mobile. Standard dropdowns remain the default.
 
 = 1.8.0 =
 * Submit tickets without email verification, search local conversations and refresh individual threads. Removed software version reporting.

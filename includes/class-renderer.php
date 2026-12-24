@@ -43,6 +43,7 @@ final class Renderer {
 				'processing'      => __( 'Submitting…', 'mrn-forms' ),
 				'network'         => __( 'Could not connect to the server. Please try again.', 'mrn-forms' ),
 				'close'           => __( 'Close', 'mrn-forms' ),
+				'clearSelection'  => __( 'Clear selection', 'mrn-forms' ),
 				'smsCodeRequired' => __( 'Request and enter the SMS verification code first.', 'mrn-forms' ),
 				/* translators: 1: field label, 2: related field label. */
 				'requiredWithout' => __( 'At least one of “%1$s” or “%2$s” must be provided.', 'mrn-forms' ),
@@ -184,6 +185,9 @@ final class Renderer {
 			return;
 		}
 		if ( 'select' === $type ) {
+			if ( 'dialog' === ( $field['selectMode'] ?? '' ) ) {
+				$attrs .= ' data-mrnf-picker="dialog"';
+			}
 			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $attrs . '><option value="">' . esc_html( $field['placeholder'] ? $field['placeholder'] : __( 'Select an option', 'mrn-forms' ) ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			foreach ( $field['choices'] as $choice ) {
 				echo '<option value="' . esc_attr( $choice ) . '"' . selected( $field['default'], $choice, false ) . '>' . esc_html( $choice ) . '</option>';

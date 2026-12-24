@@ -74,7 +74,8 @@
 
 .mrnf-field input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 .mrnf-field textarea,
-.mrnf-field select {
+.mrnf-field select,
+.mrnf-field .mrnf-picker-trigger {
   appearance: none;
   background: color-mix(in srgb, var(--mrnf-bg), var(--mrnf-text) 2%);
   border: 1px solid color-mix(in srgb, var(--mrnf-text), transparent 76%);
@@ -89,7 +90,10 @@
 }
 
 .mrnf-field textarea { min-height: 8rem; resize: vertical; }
-.mrnf-field select {
+.mrnf-field select[hidden] { display: none; }
+.mrnf-field .mrnf-picker-trigger { cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.mrnf-field select,
+.mrnf-field .mrnf-picker-trigger {
   background-image:
     linear-gradient(45deg, transparent 50%, var(--mrnf-primary) 50%),
     linear-gradient(135deg, var(--mrnf-primary) 50%, transparent 50%);
@@ -99,11 +103,13 @@
   padding-inline-end: 2.3rem;
 }
 
-.mrnf-shell[dir="ltr"] .mrnf-field select {
+.mrnf-shell[dir="ltr"] .mrnf-field select,
+.mrnf-shell[dir="ltr"] .mrnf-field .mrnf-picker-trigger {
   background-position: calc(100% - 1rem) 50%, calc(100% - 1rem - 5px) 50%;
 }
 
 .mrnf-field input:focus,
+.mrnf-field .mrnf-picker-trigger:focus-visible,
 .mrnf-field textarea:focus,
 .mrnf-field select:focus {
   background: var(--mrnf-bg);
@@ -114,6 +120,7 @@
 .mrnf-field.is-invalid input,
 .mrnf-field.is-invalid textarea,
 .mrnf-field.is-invalid select,
+.mrnf-field.is-invalid .mrnf-picker-trigger,
 .mrnf-field.is-invalid .mrnf-options {
   border-color: #bc4840;
   box-shadow: 0 0 0 3px rgb(188 72 64 / 10%);
@@ -365,4 +372,105 @@
 
 .mrnf-sms__status.is-error {
   color: #a12034;
+}
+
+html:has(dialog.mrnf-picker[open]) { overflow: hidden; }
+.mrnf-shell dialog.mrnf-picker {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(480px, 94vw);
+  max-width: 100%;
+  max-height: 86vh;
+  max-height: 86dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--mrnf-bg);
+  color: var(--mrnf-text);
+  font: inherit;
+  box-shadow: 0 20px 70px #0003;
+  overscroll-behavior: contain;
+}
+.mrnf-picker::backdrop { background: rgb(9 19 43 / 54%); }
+.mrnf-picker > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 6px;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.mrnf-picker-list {
+  display: grid;
+  gap: 8px;
+  overflow: auto;
+  max-height: 65vh;
+  max-height: 65dvh;
+  overscroll-behavior: contain;
+  padding: 8px 18px max(20px, env(safe-area-inset-bottom));
+}
+.mrnf-picker button {
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  box-shadow: none;
+}
+.mrnf-picker button:focus-visible { outline: 2px solid var(--mrnf-primary); outline-offset: 2px; }
+.mrnf-picker button.mrnf-picker-close {
+  flex: 0 0 44px;
+  text-align: center;
+  font-size: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.mrnf-picker button.mrnf-picker-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  min-height: 52px;
+  border-radius: var(--mrnf-radius);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  overflow-wrap: anywhere;
+}
+.mrnf-picker-choice::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 50%;
+}
+.mrnf-picker button.mrnf-picker-choice:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--mrnf-primary) 7%, transparent);
+  border-color: var(--mrnf-primary);
+}
+.mrnf-picker-choice[aria-pressed="true"]::after {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  background: var(--mrnf-primary);
+  color: white;
+  font: bold 14px/1 sans-serif;
+}
+.mrnf-picker button.mrnf-picker-clear { text-align: center; text-decoration: underline; font-size: .9em; }
+@media (max-width: 600px) {
+  .mrnf-shell dialog.mrnf-picker {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+    --mrnf-rise: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mrnf-picker[open] { animation: mrnf-rise .2s ease-out; }
+  @keyframes mrnf-rise { from { opacity: 0; transform: translateY(var(--mrnf-rise, 12px)); } }
 }

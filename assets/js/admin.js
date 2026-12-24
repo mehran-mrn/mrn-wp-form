@@ -319,6 +319,11 @@
       }
       html += '</section>';
     }
+    if (field.type === 'select') {
+      html += '<section class="mrnf-inspector-section">' + input(i18n.selectMode, 'selectMode', field.selectMode || 'native', 'select', [
+        { value: 'native', label: i18n.selectNative }, { value: 'dialog', label: i18n.selectDialog }
+      ]) + '</section>';
+    }
     if (typeDefinitions[field.type] && typeDefinitions[field.type].choices) {
       html += '<section class="mrnf-inspector-section"><b>' + escapeHtml(i18n.choices) + '</b><div class="mrnf-choice-rows">' + (field.choices || []).map(function (choice, index) {
         return '<div class="mrnf-choice-row"><input value="' + escapeHtml(choice) + '" data-choice-index="' + index + '"><button type="button" data-delete-choice="' + index + '">×</button></div>';
