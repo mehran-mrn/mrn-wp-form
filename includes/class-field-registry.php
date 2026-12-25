@@ -68,6 +68,11 @@ final class Field_Registry {
 				'icon'  => 'calendar-alt',
 				'input' => true,
 			),
+			'location' => array(
+				'label' => __( 'Service location', 'mrn-forms' ),
+				'icon'  => 'location',
+				'input' => true,
+			),
 			'file'     => array(
 				'label' => __( 'File upload', 'mrn-forms' ),
 				'icon'  => 'upload',
@@ -142,6 +147,9 @@ final class Field_Registry {
 		$field['selectMode']  = 'select' === $type && 'dialog' === ( $input['selectMode'] ?? '' ) ? 'dialog' : 'native';
 		$field['validation']  = self::sanitize_validation( (array) $field['validation'] );
 		$field['condition']   = self::sanitize_condition( (array) $field['condition'] );
+		if ( 'location' === $type ) {
+			$field['location'] = Location::normalize( (array) ( $input['location'] ?? array() ) );
+		}
 
 		return $field;
 	}

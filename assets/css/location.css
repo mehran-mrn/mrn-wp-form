@@ -1,0 +1,63 @@
+.mrnf-location__row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .5rem;
+}
+
+.mrnf-location__row input {
+	flex: 1 1 15rem;
+}
+
+.mrnf-location [hidden],
+.mrnf-location-editor [hidden] {
+	display: none !important;
+}
+
+.mrnf-location [data-location-results] {
+	display: grid;
+	gap: .25rem;
+	margin-top: .5rem;
+}
+
+.mrnf-location__map {
+	min-height: 18rem;
+	margin: .6rem 0;
+	background: #ecefea;
+}
+
+.mrnf-location-editor .mrnf-location__map {
+	min-height: 20rem;
+}
+
+.mrnf-location__status:empty {
+	display: none;
+}
+
+.mrnf-location__button {
+	padding: .45rem .7rem;
+	border: 1px solid currentColor;
+	border-radius: .35rem;
+	background: #fff;
+	color: var(--mrnf-primary, #0b5e62);
+	cursor: pointer;
+}
+
+.mrnf-location__pin {
+	position: absolute;
+	pointer-events: none;
+	transform: translate(-50%, -50%);
+	border: 2px solid white;
+	border-radius: 50%;
+	background: #942725;
+	color: white;
+	width: 1.4rem;
+	height: 1.4rem;
+	display: grid;
+	place-items: center;
+	font: 12px/1 sans-serif;
+}
+
+.mrnf-location-editor li button {
+	margin-inline-start: .5rem;
+}

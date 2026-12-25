@@ -81,7 +81,8 @@ final class Admin {
 			return;
 		}
 		wp_enqueue_style( 'mrnf-admin', MRNF_URL . 'assets/css/admin.css', array(), MRNF_VERSION );
-		wp_enqueue_script( 'mrnf-admin', MRNF_URL . 'assets/js/admin.js', array(), MRNF_VERSION, true );
+		Location_UI::assets( 'editor' );
+		wp_enqueue_script( 'mrnf-admin', MRNF_URL . 'assets/js/admin.js', array( 'mrnf-location-editor' ), MRNF_VERSION, true );
 		wp_localize_script(
 			'mrnf-admin',
 			'mrnfAdmin',
@@ -164,6 +165,19 @@ final class Admin {
 					'notEmpty'                  => __( 'Is not empty', 'mrn-forms' ),
 					'empty'                     => __( 'Is empty', 'mrn-forms' ),
 					'sourceField'               => __( 'Source field', 'mrn-forms' ),
+					'locationHelp'              => __( 'Draw the service areas and exclusions. Only meeting points inside the service area are offered.', 'mrn-forms' ),
+					'openMap'                   => __( 'Open coverage map', 'mrn-forms' ),
+					'mapSearch'                 => __( 'Search for a place to center the map', 'mrn-forms' ),
+					'findAddress'               => __( 'Find address', 'mrn-forms' ),
+					'drawAllowed'               => __( 'Draw service area', 'mrn-forms' ),
+					'drawExcluded'              => __( 'Draw exclusion', 'mrn-forms' ),
+					'addMeeting'                => __( 'Add meeting point', 'mrn-forms' ),
+					'finishShape'               => __( 'Finish area', 'mrn-forms' ),
+					'undoCorner'                => __( 'Undo last corner', 'mrn-forms' ),
+					'cancelDrawing'             => __( 'Cancel drawing', 'mrn-forms' ),
+					'drawHint'                  => __( 'Click corners on the map, then choose Finish area.', 'mrn-forms' ),
+					'meetingHint'               => __( 'Name the meeting point, then click its entrance on the map.', 'mrn-forms' ),
+					'meetingLabel'              => __( 'Meeting point name and directions', 'mrn-forms' ),
 				),
 			)
 		);
@@ -366,6 +380,7 @@ final class Admin {
 							<?php $this->anar_panel( $form['settings'] ); ?>
 						</div>
 						<div class="mrnf-builder__tab" data-mrnf-tab-panel="notifications">
+							<?php Dropbox_Admin::builder( $form['settings'] ); ?>
 								<?php $this->notifications_panel( $form['notifications'], $form['fields'] ); ?>
 						</div>
 					</section>
@@ -448,8 +463,21 @@ final class Admin {
 		$this->notice();
 		?>
 		<main class="mrnf-admin__content">
+			<?php Dropbox_Admin::connection(); ?>
 			<form class="mrnf-settings" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mrnf_save_settings"><?php wp_nonce_field( 'mrnf_save_settings' ); ?>
+				<section class="mrnf-panel" id="mrnf-google-maps" aria-labelledby="mrnf-google-maps-title">
+					<div class="mrnf-panel__head">
+						<div>
+							<h2 id="mrnf-google-maps-title"><?php esc_html_e( 'Google Maps', 'mrn-forms' ); ?></h2>
+							<p><?php esc_html_e( 'Connect Google Maps for address search and interactive maps in Service location fields.', 'mrn-forms' ); ?></p>
+						</div>
+						<a class="mrnf-button" href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Set up a Google Maps key', 'mrn-forms' ); ?></a>
+					</div>
+					<div class="mrnf-field-grid">
+						<?php $this->setting_field( 'maps_browser_key', __( 'Google Maps browser key', 'mrn-forms' ), $settings['maps_browser_key'], 'text', __( 'Enable Maps JavaScript API and Geocoding API, then restrict the key to your website.', 'mrn-forms' ) ); ?>
+					</div>
+				</section>
 				<section class="mrnf-panel"><div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Email identity', 'mrn-forms' ); ?></span><h2><?php esc_html_e( 'Sender and brand', 'mrn-forms' ); ?></h2><p><?php esc_html_e( 'Sender details and HTML template colors for every email.', 'mrn-forms' ); ?></p></div></div><div class="mrnf-field-grid">
 					<?php $this->setting_field( 'brand_name', __( 'Brand name', 'mrn-forms' ), $settings['brand_name'] ); ?>
 					<?php $this->setting_field( 'email_logo', __( 'Logo URL', 'mrn-forms' ), $settings['email_logo'], 'url', __( 'A square HTTPS image is recommended.', 'mrn-forms' ) ); ?>
@@ -750,6 +778,7 @@ final class Admin {
 		?>
 		<main class="mrnf-admin__content">
 			<div class="mrnf-detail-head"><a class="mrnf-button" href="<?php echo esc_url( $this->page_url( 'entries' ) ); ?>"><?php echo esc_html( is_rtl() ? '→' : '←' ); ?> <?php esc_html_e( 'Back to inbox', 'mrn-forms' ); ?></a><div><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span>#<?php echo esc_html( (string) $entry['id'] ); ?></span></div></div>
+			<?php Dropbox_Admin::entry( Database::decode( $entry['dropbox_json'] ?? '' ) ); ?>
 			<section class="mrnf-detail-grid">
 				<article class="mrnf-panel"><div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Responses', 'mrn-forms' ); ?></span><h2><?php echo esc_html( $form['title'] ?? __( 'Deleted form', 'mrn-forms' ) ); ?></h2></div></div><dl class="mrnf-entry-values">
 				<?php

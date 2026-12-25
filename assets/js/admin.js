@@ -42,6 +42,27 @@
   var typeDefinitions = mrnfAdmin.fieldTypes || {};
   var anarPhone = builder.querySelector('[data-mrnf-setting="anarPhoneField"]');
   var storeEntries = builder.querySelector('[data-mrnf-setting="storeEntries"]');
+  var dropbox = builder.querySelector('[data-dropbox-account]');
+  function updateDropbox() {
+    if (!dropbox) { return; }
+    var options = dropbox.querySelector('[data-dropbox-options]');
+    var email = options.querySelector('[data-mrnf-setting="dropboxEmail"]');
+    options.hidden = !settings.dropboxEnabled;
+    options.querySelectorAll('input,textarea,select').forEach(function (item) { item.disabled = options.hidden; });
+    options.querySelectorAll('[data-dropbox-mode]').forEach(function (section) {
+      section.hidden = section.dataset.dropboxMode !== settings.dropboxMode;
+      section.querySelector('input').disabled = options.hidden || section.hidden;
+    });
+    email.options.length = 1;
+    fields.filter(function (field) {
+      return field.type === 'email' && field.required && !(field.condition && field.condition.enabled);
+    }).forEach(function (field) { email.add(new Option(field.label + ' (' + field.key + ')', field.key)); });
+    if (!settings.dropboxEmail && email.options.length === 2) { settings.dropboxEmail = email.options[1].value; }
+    email.value = settings.dropboxEmail || '';
+    if (email.selectedIndex < 0) { email.selectedIndex = 0; }
+    email.required = true;
+    options.querySelector('[type="email"]').required = true;
+  }
 
   function safeParse(value, fallback) {
     try {
@@ -93,6 +114,7 @@
   }
 
   function sync() {
+    updateDropbox();
     updateAnarControls();
     fieldsInput.value = JSON.stringify(fields);
     settingsInput.value = JSON.stringify(settings);
@@ -113,7 +135,7 @@
     anarPhone.disabled = !settings.anarMode || settings.anarMode === 'off';
     anarPhone.setCustomValidity('');
     if (storeEntries) {
-      storeEntries.disabled = settings.anarMode === 'registration';
+      storeEntries.disabled = settings.anarMode === 'registration' || settings.dropboxEnabled;
       storeEntries.checked = storeEntries.disabled || Boolean(settings.storeEntries);
     }
   }
@@ -296,7 +318,7 @@
       if (field.type !== 'consent' && field.type !== 'hidden' && field.type !== 'file') {
         html += input('Placeholder', 'placeholder', field.placeholder);
       }
-      if (field.type !== 'file') {
+      if (field.type !== 'file' && field.type !== 'location') {
         html += input(i18n.defaultValue, 'default', Array.isArray(field.default) ? field.default.join(',') : field.default);
       }
       html += input(i18n.description, 'description', field.description);
@@ -318,6 +340,9 @@
         html += input(i18n.allowedExtensions, 'validation.extensions', field.validation.extensions) + input(i18n.maxFileSize, 'validation.maxFileMB', field.validation.maxFileMB, 'number');
       }
       html += '</section>';
+    }
+    if (field.type === 'location') {
+      html += '<section class="mrnf-inspector-section"><div data-location-editor></div></section>';
     }
     if (field.type === 'select') {
       html += '<section class="mrnf-inspector-section">' + input(i18n.selectMode, 'selectMode', field.selectMode || 'native', 'select', [
@@ -349,6 +374,10 @@
     html += '</div>';
     inspector.innerHTML = html;
     bindInspector();
+    var locationEditor = inspector.querySelector('[data-location-editor]');
+    if (locationEditor) {
+      window.mrnfLocationEditor(locationEditor, field, sync, i18n);
+    }
   }
 
   function setNested(object, path, value) {
@@ -483,6 +512,10 @@
   builder.querySelectorAll('[data-mrnf-setting]').forEach(function (control) {
     control.addEventListener(control.type === 'text' || control.tagName === 'TEXTAREA' ? 'input' : 'change', function () {
       settings[control.dataset.mrnfSetting] = control.type === 'checkbox' ? control.checked : control.value;
+      if (['dropboxEnabled', 'dropboxMode'].indexOf(control.dataset.mrnfSetting) !== -1) {
+        settings.dropboxAccount = settings.dropboxEnabled && settings.dropboxMode === 'auto' ? dropbox.dataset.dropboxAccount : '';
+        if (settings.dropboxEnabled) { settings.storeEntries = true; }
+      }
       sync();
     });
   });
@@ -519,7 +552,15 @@
     previewModal.querySelector('[data-mrnf-close-preview]').addEventListener('click', function () { previewModal.hidden = true; });
   }
 
+  form.addEventListener('invalid', function (event) {
+    if (dropbox && dropbox.contains(event.target)) { builder.querySelector('[data-mrnf-tab="notifications"]').click(); }
+  }, true);
   form.addEventListener('submit', function (event) {
+    var locationEditor = inspector.querySelector('[data-location-editor]');
+    if (locationEditor && !locationEditor.mrnfCanSave()) {
+      event.preventDefault();
+      return;
+    }
     if (anarPhone && !anarPhone.disabled && !anarPhone.value && form.elements.namedItem('status').value === 'published') {
       event.preventDefault();
       builder.querySelector('[data-mrnf-tab="appearance"]').click();
@@ -542,5 +583,6 @@
   });
 
   render();
+  updateDropbox();
   updateAnarControls();
 }());

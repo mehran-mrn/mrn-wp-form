@@ -1443,3 +1443,189 @@ msgstr "پنجرهٔ انتخاب (از پایین در موبایل)"
 
 msgid "Clear selection"
 msgstr "پاک کردن انتخاب"
+
+msgid "Document uploads"
+msgstr "ارسال مدارک"
+
+msgid "Optional for individual folders. To reuse an existing link, open Notifications in the form builder. No connection is needed."
+msgstr "اتصال برای ساخت پوشه‌های جداگانه است. برای استفاده از لینک موجود، در فرم‌ساز به بخش اعلان‌ها بروید. نیازی به اتصال نیست."
+
+msgid "Connection failed. Check the App Key, permissions and code, then start again."
+msgstr "اتصال ناموفق بود. کلید برنامه، مجوزها و کد را بررسی و دوباره شروع کنید."
+
+msgid "Connection removed locally. Check connected apps in Dropbox and close outstanding requests there."
+msgstr "اتصال از سایت حذف شد. برنامه‌های متصل را در دراپ‌باکس بررسی و درخواست‌های باز را همان‌جا ببندید."
+
+msgid "Dropbox connected"
+msgstr "دراپ‌باکس متصل است"
+
+msgid "Dropbox accepted the connection."
+msgstr "دراپ‌باکس اتصال را پذیرفت."
+
+msgid "Open a form and enable Dropbox under Notifications. Disconnecting does not close existing requests."
+msgstr "فرم را باز و در بخش اعلان‌ها دراپ‌باکس را فعال کنید. قطع اتصال درخواست‌های قبلی را نمی‌بندد."
+
+msgid "Test connection"
+msgstr "آزمون اتصال"
+
+msgid "Disconnect"
+msgstr "قطع اتصال"
+
+msgid "Dropbox requires HTTPS and PHP OpenSSL with AES-256-GCM."
+msgstr "دراپ‌باکس به HTTPS و پشتیبانی OpenSSL از AES-256-GCM در PHP نیاز دارد."
+
+msgid "Authorize on Dropbox"
+msgstr "تأیید دسترسی در دراپ‌باکس"
+
+msgid "Approve access in Dropbox and paste the code here within 10 minutes."
+msgstr "دسترسی را در دراپ‌باکس تأیید و کد را تا ۱۰ دقیقه اینجا وارد کنید."
+
+msgid "Finish connection"
+msgstr "تکمیل اتصال"
+
+msgid "Cancel"
+msgstr "انصراف"
+
+msgid "How to create an App Key for this site"
+msgstr "راهنمای ساخت کلید برنامه برای این سایت"
+
+msgid "Create a Dropbox app"
+msgstr "ساخت برنامهٔ دراپ‌باکس"
+
+msgid "Name the app for this site. In Permissions enable file_requests.write and click Submit."
+msgstr "برنامه را برای این سایت نام‌گذاری کنید. در Permissions گزینهٔ file_requests.write را فعال کنید و Submit را بزنید."
+
+msgid "In Settings allow public clients (PKCE). Leave redirect URIs empty and copy the App Key only."
+msgstr "در Settings مجوز public clients (PKCE) را فعال کنید. نشانی بازگشت را خالی بگذارید و فقط App Key را کپی کنید."
+
+msgid "Connecting sends the app key and authorization data to Dropbox. Enabled forms send a reference, folder path and optional deadline."
+msgstr "هنگام اتصال، کلید برنامه و اطلاعات مجوز برای دراپ‌باکس ارسال می‌شود. فرم‌های فعال شناسه، مسیر پوشه و مهلت اختیاری را می‌فرستند."
+
+msgid "Dropbox privacy policy"
+msgstr "سیاست حریم خصوصی دراپ‌باکس"
+
+msgid "App Key (public)"
+msgstr "کلید عمومی برنامه (App Key)"
+
+msgid "Connect Dropbox"
+msgstr "اتصال به دراپ‌باکس"
+
+msgid "Send one confirmation with an upload link and one manager notice. Existing notifications are separate."
+msgstr "یک تأییدیه همراه لینک آپلود و یک اعلان برای مدیر ارسال می‌شود. اعلان‌های قبلی مستقل هستند."
+
+msgid "Reload the builder after connecting."
+msgstr "پس از اتصال، فرم‌ساز را دوباره بارگیری کنید."
+
+msgid "Account changed. Turn this option off and on to approve the new destination."
+msgstr "حساب تغییر کرده است. برای تأیید مقصد جدید، این گزینه را خاموش و دوباره روشن کنید."
+
+msgid "Enable Dropbox file requests"
+msgstr "فعال‌سازی درخواست مدارک با دراپ‌باکس"
+
+msgid "Upload method"
+msgstr "روش ارسال مدارک"
+
+msgid "Reuse a File Request link"
+msgstr "استفاده از لینک ثابت File Request"
+
+msgid "Create a separate request per entry"
+msgstr "ساخت درخواست جداگانه برای هر ثبت فرم"
+
+msgid "Connect for individual folders"
+msgstr "اتصال برای ساخت پوشه‌های جداگانه"
+
+msgid "Open Dropbox file requests"
+msgstr "مشاهدهٔ درخواست‌های فایل در دراپ‌باکس"
+
+msgid "All files go to one folder. Customers are asked to include their reference in each filename. Manage expiry in Dropbox."
+msgstr "همهٔ فایل‌ها در یک پوشه ذخیره می‌شوند. از مشتری می‌خواهیم شناسه را در نام هر فایل بگذارد. مهلت را در دراپ‌باکس مدیریت کنید."
+
+msgid "Keep entry storage enabled. Anyone with the link can upload until the request is closed. Review your mail logs and privacy notice."
+msgstr "ذخیرهٔ فرم‌ها را فعال نگه دارید. هر دارندهٔ لینک تا زمان بسته شدن درخواست می‌تواند فایل بفرستد. ثبت ایمیل‌ها و سیاست حریم خصوصی را بررسی کنید."
+
+msgid "Customer email (required field)"
+msgstr "ایمیل مشتری (فیلد الزامی)"
+
+msgid "Select a required email field"
+msgstr "یک فیلد ایمیل الزامی انتخاب کنید"
+
+msgid "Manager email"
+msgstr "ایمیل مدیر"
+
+msgid "Folder name inside the app folder"
+msgstr "نام پوشه در پوشهٔ برنامه"
+
+msgid "Deadline in days (0 = none, paid plans only)"
+msgstr "مهلت به روز (صفر یعنی بدون مهلت، فقط طرح‌های پولی)"
+
+msgid "Customer message"
+msgstr "پیام مشتری"
+
+msgid "Manager message"
+msgstr "پیام مدیر"
+
+msgid "Submission received"
+msgstr "فرم شما ثبت شد"
+
+msgid "Upload documents to Dropbox"
+msgstr "ارسال مدارک به دراپ‌باکس"
+
+msgid "Include this reference in each filename before uploading."
+msgstr "پیش از ارسال، این شناسه را به نام هر فایل اضافه کنید."
+
+msgid "New form submission"
+msgstr "فرم جدید ثبت شد"
+
+msgid "Upload invitation needs attention"
+msgstr "دعوت‌نامهٔ آپلود نیاز به بررسی دارد"
+
+msgid "Shared request. Match files manually using the reference in their names."
+msgstr "درخواست مشترک است. فایل‌ها را با شناسهٔ درج‌شده در نام آن‌ها تطبیق دهید."
+
+msgid "View entry"
+msgstr "مشاهدهٔ فرم ثبت‌شده"
+
+msgid "Upload invitation sent. Check Dropbox for files."
+msgstr "دعوت‌نامهٔ آپلود ارسال شد. مدارک را در دراپ‌باکس بررسی کنید."
+
+msgid "The invitation email failed. Check Dropbox before resending."
+msgstr "ارسال ایمیل دعوت‌نامه ناموفق بود. پیش از ارسال مجدد دراپ‌باکس را بررسی کنید."
+
+msgid "Invitation pending."
+msgstr "دعوت‌نامه در انتظار ارسال است."
+
+msgid "No invitation sent. Check your Dropbox connection, plan and file requests."
+msgstr "دعوت‌نامه ارسال نشد. اتصال، نوع حساب و درخواست‌های دراپ‌باکس را بررسی کنید."
+
+msgid "Access denied."
+msgstr "دسترسی مجاز نیست."
+
+msgid "Dropbox requires entry storage, an unconditional required email field and a valid manager email."
+msgstr "برای دراپ‌باکس، ذخیرهٔ فرم، فیلد ایمیل الزامی بدون شرط نمایش و ایمیل معتبر مدیر لازم است."
+
+msgid "Paste a Dropbox File Request URL, not a shared folder link."
+msgstr "لینک File Request دراپ‌باکس را وارد کنید. لینک اشتراک پوشه پذیرفته نمی‌شود."
+
+msgid "Connect Dropbox and confirm the account in Notifications."
+msgstr "دراپ‌باکس را متصل و حساب را در بخش اعلان‌ها تأیید کنید."
+
+msgid "We received your form. Use the private upload link below to send your documents. Do not forward this link."
+msgstr "فرم شما را دریافت کردیم. مدارک را از طریق لینک زیر بفرستید و لینک را برای دیگران ارسال نکنید."
+
+msgid "A new form was submitted. Check the reference in Dropbox File requests for uploaded documents."
+msgstr "فرم جدیدی ثبت شد. مدارک را با شناسهٔ مربوط در بخش درخواست فایل دراپ‌باکس بررسی کنید."
+
+msgid "Google Maps"
+msgstr "نقشهٔ گوگل"
+
+msgid "Connect Google Maps for address search and interactive maps in Service location fields."
+msgstr "برای جست‌وجوی آدرس و نمایش نقشهٔ تعاملی در فیلد محدودهٔ خدمت، نقشهٔ گوگل را متصل کنید."
+
+msgid "Set up a Google Maps key"
+msgstr "راهنمای ساخت کلید نقشهٔ گوگل"
+
+msgid "Google Maps browser key"
+msgstr "کلید مرورگری نقشهٔ گوگل"
+
+msgid "Enable Maps JavaScript API and Geocoding API, then restrict the key to your website."
+msgstr "سرویس‌های Maps JavaScript API و Geocoding API را فعال کنید و کلید را به دامنهٔ سایت خود محدود کنید."

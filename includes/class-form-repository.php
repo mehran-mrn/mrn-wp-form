@@ -14,6 +14,16 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Form_Repository {
 	/**
+	 * Get fields available to a visitor.
+	 *
+	 * @param array $form Form definition.
+	 * @return array Public fields.
+	 */
+	public static function public_fields( array $form ): array {
+		return (array) apply_filters( 'mrnf_public_fields', $form['fields'], $form );
+	}
+
+	/**
 	 * Find one form by ID or slug.
 	 *
 	 * @param int|string $identifier Form ID or slug.
@@ -82,6 +92,18 @@ final class Form_Repository {
 		}
 		$fields   = Field_Registry::normalize_many( (array) ( $data['fields'] ?? array() ) );
 		$settings = $this->sanitize_form_settings( (array) ( $data['settings'] ?? array() ) );
+		if ( $settings['dropboxEnabled'] ) {
+			$email = array_column( $fields, null, 'key' )[ $settings['dropboxEmail'] ] ?? array();
+			if ( ! $settings['storeEntries'] || 'email' !== ( $email['type'] ?? '' ) || empty( $email['required'] ) || ! empty( $email['condition']['enabled'] ) || ! is_email( $settings['dropboxAdmin'] ) ) {
+				return new \WP_Error( 'mrnf_dropbox_fields', __( 'Dropbox requires entry storage, an unconditional required email field and a valid manager email.', 'mrn-forms' ) );
+			}
+			if ( 'manual' === $settings['dropboxMode'] && ! Dropbox::valid_link( $settings['dropboxLink'] ) ) {
+				return new \WP_Error( 'mrnf_dropbox_link', __( 'Paste a Dropbox File Request URL, not a shared folder link.', 'mrn-forms' ) );
+			}
+			if ( 'auto' === $settings['dropboxMode'] && ( ! $settings['dropboxAccount'] || Dropbox::account() !== $settings['dropboxAccount'] ) ) {
+				return new \WP_Error( 'mrnf_dropbox_account', __( 'Connect Dropbox and confirm the account in Notifications.', 'mrn-forms' ) );
+			}
+		}
 		if ( 'published' === ( $data['status'] ?? '' ) && 'off' !== $settings['anarMode'] && ! Anar_Integration::phone_key( compact( 'fields', 'settings' ) ) ) {
 			return new \WP_Error( 'mrnf_anar_phone_field', __( 'Select a required phone field with no visibility condition in the Anar settings.', 'mrn-forms' ) );
 		}
@@ -200,6 +222,16 @@ final class Form_Repository {
 			'buttonFullWidth'    => false,
 			'customClass'        => '',
 			'storeEntries'       => true,
+			'dropboxEnabled'     => false,
+			'dropboxMode'        => 'manual',
+			'dropboxLink'        => '',
+			'dropboxEmail'       => '',
+			'dropboxAccount'     => '',
+			'dropboxAdmin'       => get_option( 'admin_email', '' ),
+			'dropboxFolder'      => 'MRN Forms',
+			'dropboxDays'        => 0,
+			'dropboxCustomerMsg' => __( 'We received your form. Use the private upload link below to send your documents. Do not forward this link.', 'mrn-forms' ),
+			'dropboxAdminMsg'    => __( 'A new form was submitted. Check the reference in Dropbox File requests for uploaded documents.', 'mrn-forms' ),
 			'emailNotifications' => true,
 			'anarMode'           => 'off',
 			'anarPhoneField'     => '',
@@ -255,6 +287,7 @@ final class Form_Repository {
 	private function sanitize_form_settings( array $input ): array {
 		$data      = wp_parse_args( $input, self::default_settings() );
 		$anar_mode = in_array( $data['anarMode'], array( 'sms', 'registration' ), true ) ? $data['anarMode'] : 'off';
+		$folder    = trim( preg_replace( '/[^\p{L}\p{N} _-]/u', '', sanitize_text_field( $data['dropboxFolder'] ) ) );
 		return array(
 			'submitLabel'        => sanitize_text_field( $data['submitLabel'] ),
 			'successMessage'     => sanitize_text_field( $data['successMessage'] ),
@@ -274,6 +307,16 @@ final class Form_Repository {
 			'buttonFullWidth'    => ! empty( $data['buttonFullWidth'] ),
 			'customClass'        => sanitize_html_class( $data['customClass'] ),
 			'storeEntries'       => 'registration' === $anar_mode || ! empty( $data['storeEntries'] ),
+			'dropboxEnabled'     => ! empty( $data['dropboxEnabled'] ),
+			'dropboxMode'        => 'auto' === $data['dropboxMode'] ? 'auto' : 'manual',
+			'dropboxLink'        => 'manual' === $data['dropboxMode'] ? esc_url_raw( $data['dropboxLink'] ) : '',
+			'dropboxEmail'       => sanitize_key( $data['dropboxEmail'] ),
+			'dropboxAccount'     => ! empty( $data['dropboxEnabled'] ) ? sanitize_key( $data['dropboxAccount'] ) : '',
+			'dropboxAdmin'       => sanitize_text_field( $data['dropboxAdmin'] ),
+			'dropboxFolder'      => '' !== $folder ? $folder : 'MRN Forms',
+			'dropboxDays'        => min( 30, absint( $data['dropboxDays'] ) ),
+			'dropboxCustomerMsg' => sanitize_textarea_field( $data['dropboxCustomerMsg'] ),
+			'dropboxAdminMsg'    => sanitize_textarea_field( $data['dropboxAdminMsg'] ),
 			'emailNotifications' => ! empty( $data['emailNotifications'] ),
 			'anarMode'           => $anar_mode,
 			'anarPhoneField'     => sanitize_key( $data['anarPhoneField'] ),

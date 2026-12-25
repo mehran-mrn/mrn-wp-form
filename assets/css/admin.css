@@ -182,6 +182,11 @@
 .mrnf-toggle b { font-size: .7rem; }
 .mrnf-toggle small { color: var(--mrnf-muted); font-size: .62rem; }
 .mrnf-toggle--danger { background: #fff7f5; border-color: #efd9d5; margin-block-start: 1rem; }
+[data-dropbox-account] [hidden] { display: none !important; }
+[data-dropbox-options] { display: grid; gap: .75rem; margin-top: 1rem; }
+#mrnf-dropbox { scroll-margin-block-start: 50px; }
+#mrnf-dropbox summary { cursor: pointer; font-weight: 600; }
+#mrnf-dropbox .mrnf-input { max-width: 32rem; margin-block: 1rem; }
 .mrnf-settings__save { bottom: 1rem; position: sticky; text-align: end; z-index: 4; }
 
 /* Builder */

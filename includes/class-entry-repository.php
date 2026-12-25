@@ -14,6 +14,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Entry_Repository {
 	/**
+	 * Record a reference and delivery status without retaining the upload link.
+	 *
+	 * @param int   $id Entry ID.
+	 * @param array $metadata Reference and state.
+	 */
+	public function record_dropbox( int $id, array $metadata ): bool {
+		global $wpdb;
+		return false !== $wpdb->update( Database::table( 'entries' ), array( 'dropbox_json' => Database::encode( $metadata ) ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+	}
+
+	/**
 	 * Store an entry.
 	 *
 	 * @param int                   $form_id Form ID.

@@ -58,9 +58,11 @@ final class Submission_Handler {
 			return Anar_Integration::unavailable();
 		}
 
-		$raw     = isset( $request['mrnf'] ) && is_array( $request['mrnf'] ) ? wp_unslash( $request['mrnf'] ) : array();
-		$result  = $this->validator->validate( $form['fields'], $raw, $files );
-		$pending = $this->validate_files( $form['fields'], $files, $result['values'], $result['errors'] );
+		$raw              = isset( $request['mrnf'] ) && is_array( $request['mrnf'] ) ? wp_unslash( $request['mrnf'] ) : array();
+		$fields           = Form_Repository::public_fields( $form );
+		$result           = $this->validator->validate( $fields, $raw, $files );
+		$pending          = $this->validate_files( $fields, $files, $result['values'], $result['errors'] );
+		$result['errors'] = apply_filters( 'mrnf_submission_errors', $result['errors'], $form, $result['values'] );
 		if ( $result['errors'] ) {
 			return $this->validation_error( $form, $result['errors'] );
 		}

@@ -32,6 +32,15 @@ final class REST_API {
 	public function register(): void {
 		register_rest_route(
 			'mrn-form/v1',
+			'/forms/(?P<id>\d+)/location/(?P<key>[a-z0-9_-]+)',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => '__return_true',
+				'callback'            => array( $this, 'location' ),
+			)
+		);
+		register_rest_route(
+			'mrn-form/v1',
 			'/forms/(?P<id>\d+)/nonce',
 			array(
 				'methods'             => 'GET',
@@ -69,6 +78,32 @@ final class REST_API {
 				'callback'            => array( $this, 'forms' ),
 			)
 		);
+	}
+
+	/**
+	 * Check a pin against the published field and return approved meeting points.
+	 *
+	 * @param \WP_REST_Request $request Location check request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function location( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$route = $request->get_url_params();
+		$form  = $this->forms->find( absint( $route['id'] ) );
+		$field = $form && 'published' === $form['status'] ? ( array_column( Form_Repository::public_fields( $form ), null, 'key' )[ $route['key'] ] ?? null ) : null;
+		if ( ! $field || 'location' !== $field['type'] ) {
+			return new \WP_Error( 'mrnf_location_unavailable', __( 'This location field is unavailable.', 'mrn-forms' ), array( 'status' => 404 ) );
+		}
+		$config   = Location::normalize( (array) ( $field['location'] ?? array() ) );
+		$choice   = (array) $request->get_json_params();
+		$point    = Location::point( $choice['point'] ?? null );
+		$response = rest_ensure_response(
+			array(
+				'accepted' => null !== Location::resolve( $config, $choice ),
+				'meetings' => Location::meetings( $config, $point ),
+			)
+		);
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.0
+Stable tag: 1.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,8 +18,8 @@ MRN Forms lets you build and style WordPress forms without a page builder. It in
 
 = Features =
 
-* Drag-and-drop form builder with live preview and fourteen field types.
-* Field types include short text, email, phone, number, long text, select, radio, checkbox, date, file, consent, hidden, heading, and HTML.
+* Drag-and-drop form builder with live preview and fifteen field types.
+* Field types include short text, email, phone, number, long text, select, radio, checkbox, date, file, consent, hidden, heading, HTML, and service location.
 * Conditional visibility and fields required when another field is empty.
 * Client and server validation, honeypot protection, form nonces, and rate limits.
 * Configurable field widths, labels, colors, spacing, and custom CSS classes.
@@ -30,6 +30,7 @@ MRN Forms lets you build and style WordPress forms without a page builder. It in
 * JavaScript submission with a standard POST fallback for regular forms.
 * Optional custom registration and SMS verification with [Anar Toolkit](https://wordpress.org/plugins/anar-toolkit/) 1.5.0 or later.
 * Optional traffic attribution and events for an existing Google Analytics installation. Both are off by default.
+* Optional Service location field with address search, pickup pins, editable coverage, and approved meeting points.
 * Automatic RTL/LTR layouts and basic accessibility support.
 * Uploads with configurable file type and size limits.
 * No paid license, external account, or external runtime library is required for the form builder.
@@ -115,9 +116,11 @@ Traffic attribution and analytics events are separate opt-in settings under Form
 
 When attribution is enabled, source, medium, campaign, term, content, landing page, referrer, and capture time are saved in browser session storage and with submissions on this site. Attribution page URLs omit query strings and fragments. These are browser-supplied reporting values, not trusted identity information.
 
-When analytics events are enabled and the site already provides a `gtag` function, phone-click, WhatsApp-click, and successful-submission events are passed to that function. Events include the interaction type, page URL without query parameters, form ID for a submission, and traffic source/medium when attribution is enabled. Form answers, phone numbers, email addresses, and clicked-link text are not included. MRN Forms does not install Google scripts. The site's existing analytics configuration controls delivery and consent, and Google may collect additional information under that configuration.
+When analytics events are enabled and the site already provides a `gtag` function, phone-click, WhatsApp-click, and successful-submission events are passed to that function. Events include the interaction type, page URL without query parameters, form ID for a submission, and traffic source/medium when attribution is enabled. Form answers, phone numbers, email addresses, and clicked-link text are not included. The site's existing analytics configuration controls script loading, delivery and consent, and Google may collect additional information under that configuration.
 
 Optional service: [Google Analytics](https://marketingplatform.google.com/about/analytics/), [Terms](https://marketingplatform.google.com/about/analytics/terms/us/), [Privacy policy](https://policies.google.com/privacy).
+
+The optional Service location field loads Google Maps Platform when someone opens the map or searches for an address. The browser requests the map from Google and sends the address query when the user clicks Find address. The site validates the pin against its own service areas and can store the confirmed address or meeting point and coordinates with the entry. [Google Maps Platform terms](https://cloud.google.com/maps-platform/terms) and [Google privacy policy](https://policies.google.com/privacy).
 
 == Frequently Asked Questions ==
 
@@ -151,7 +154,24 @@ PHP, JavaScript, and CSS sources are included in the plugin. No build step is re
 
 Administrators can submit tickets without an email code. Submission sends the administrator name, email, site URL, product, subject and message to [MRNWP](https://mrnwp.ir/support/). Conversations and private ticket keys are stored in the site database and shared by site administrators. Opening or replying to a ticket contacts MRNWP only for that conversation. The list and search are local. Notice checks send the product identifier and automatic checks are opt-in. MRNWP receives the server IP. This service is optional. [Privacy](https://mrnwp.ir/privacy/)
 
+== Optional Dropbox integration ==
+
+For a shared destination, paste your existing Dropbox File Request URL into the form Notifications panel. No connection or API credentials are needed. All submissions use the same upload-only link. Matching depends on customers including the reference in their filenames. Manage the URL and deadline in Dropbox.
+
+Each site administrator can register a scoped Dropbox App Folder app, allow public clients, enable file_requests.write and connect with its own App Key in Forms > Settings. Authorization uses Dropbox OAuth with PKCE and an encrypted refresh token. No app secret or MRN relay is required. Enable file requests separately per form in Notifications. Choose a required email field and a trusted manager. These two emails are independent of existing notifications. Disable overlapping notifications as needed.
+
+In automatic mode the site sends a random reference, destination folder, year and optional deadline to Dropbox on submission. Dropbox receives uploaded documents directly. The integration does not send responses or email addresses to the Dropbox API. Do not collect the same documents through a regular file field. Anyone with the emailed link can submit files until the request closes. Deadlines require a compatible plan. Zero means no deadline. Closing requests and deleting documents are separate actions in Dropbox, including after disconnect or uninstall. Review mail logging and update your privacy notice before use. [Terms](https://www.dropbox.com/terms) and [Privacy](https://www.dropbox.com/privacy).
+
 == Changelog ==
+
+= 1.11.1 =
+* Moved the browser key to a dedicated Google Maps section in Settings and added a link to Google's setup instructions.
+
+= 1.11.0 =
+* Added a Service location field with editable coverage, exclusions, approved meeting points, and server-side validation.
+
+= 1.10.0 =
+* Optional per-site Dropbox connection and per-form file requests with separate customer and manager emails.
 
 = 1.9.0 =
 * Select fields now offer an optional selection dialog that opens as a bottom sheet on mobile. Standard dropdowns remain the default.

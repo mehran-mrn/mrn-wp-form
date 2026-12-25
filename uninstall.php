@@ -7,6 +7,7 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+delete_option( 'mrnf_dropbox' );
 $mrnf_settings = (array) get_option( 'mrnf_settings', array() );
 if ( empty( $mrnf_settings['delete_on_uninstall'] ) ) {
 	return;

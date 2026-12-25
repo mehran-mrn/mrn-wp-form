@@ -107,7 +107,7 @@
       field.classList.add('is-invalid');
       var message = field.querySelector('.mrnf-field__error');
       if (message) { message.textContent = errors[key]; }
-      var control = field.querySelector('.mrnf-picker-trigger') || field.querySelector('input, select, textarea');
+      var control = field.querySelector('.mrnf-picker-trigger') || field.querySelector('input:not([type="hidden"]), select, textarea');
       if (control) {
         control.setAttribute('aria-invalid', 'true');
         control.setAttribute('aria-describedby', message ? message.id : '');

@@ -80,6 +80,7 @@ final class Activator {
 				form_id bigint(20) unsigned NOT NULL,
 				status varchar(20) NOT NULL DEFAULT 'unread',
 				values_json longtext NOT NULL,
+				dropbox_json text NULL,
 				user_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				ip_hash char(64) NOT NULL DEFAULT '',
 					user_agent varchar(255) NOT NULL DEFAULT '',

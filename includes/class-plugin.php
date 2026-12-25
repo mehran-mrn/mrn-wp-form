@@ -64,6 +64,7 @@ final class Plugin {
 		add_action( 'admin_post_nopriv_mrnf_submit', array( $this, 'classic_submission' ) );
 
 		if ( is_admin() ) {
+			add_action( 'admin_post_mrnf_dropbox', array( Dropbox::class, 'handle' ) );
 			( new Admin( $forms, $entries ) )->register();
 		}
 	}

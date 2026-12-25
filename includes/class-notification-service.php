@@ -34,6 +34,9 @@ final class Notification_Service {
 	 */
 	public function send( array $form, array $values, int $entry_id ): array {
 		$results = array();
+		if ( $entry_id && ! empty( $form['settings']['dropboxEnabled'] ) ) {
+			$results = ( new Dropbox_Delivery( $this->templates, $this->entries ) )->send( $form, $values, $entry_id );
+		}
 		if ( empty( $form['settings']['emailNotifications'] ) ) {
 			return $results;
 		}

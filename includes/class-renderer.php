@@ -93,7 +93,7 @@ final class Renderer {
 				?>
 				<div class="mrnf-form__notice <?php echo $query_notice ? 'is-' . esc_attr( $query_type ) . ( 'success' === $query_type ? ' is-toast' : '' ) : ''; ?>" role="status" aria-live="polite" <?php echo $query_notice ? '' : 'hidden'; ?>><span class="mrnf-form__notice-text"><?php echo esc_html( $query_notice ); ?></span><button class="mrnf-form__notice-close" type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>">&times;</button></div>
 				<div class="mrnf-form__grid">
-					<?php foreach ( $form['fields'] as $field ) : ?>
+					<?php foreach ( Form_Repository::public_fields( $form ) as $field ) : ?>
 						<?php echo $this->field( $field ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field method escapes values. ?>
 					<?php endforeach; ?>
 				</div>
@@ -170,6 +170,10 @@ final class Renderer {
 		$attrs    = $required ? ' required aria-required="true"' : '';
 		$attrs   .= $field['placeholder'] ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : '';
 		$rules    = (array) $field['validation'];
+		if ( 'location' === $type ) {
+			Location_UI::field( $field, $id, $name );
+			return;
+		}
 		if ( ! empty( $rules['minLength'] ) ) {
 			$attrs .= ' minlength="' . absint( $rules['minLength'] ) . '"';
 		}

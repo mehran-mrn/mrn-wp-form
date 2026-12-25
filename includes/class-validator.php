@@ -31,6 +31,21 @@ final class Validator {
 			}
 			$key   = $field['key'];
 			$value = $input[ $key ] ?? '';
+			if ( 'location' === $field['type'] && '' !== $value ) {
+				$choice   = is_string( $value ) && strlen( $value ) <= 4096 ? json_decode( $value, true ) : null;
+				$config   = Location::normalize( (array) ( $field['location'] ?? array() ) );
+				$location = is_array( $choice ) ? Location::resolve( $config, $choice ) : null;
+				if ( ! $location ) {
+					$errors[ $key ] = Location::error();
+					continue;
+				}
+				$point          = $location['point'];
+				$values[ $key ] = sprintf( '%.7F, %.7F', $point['lat'], $point['lng'] );
+				if ( '' !== $location['label'] ) {
+					$values[ $key ] = $location['label'] . ' (' . $values[ $key ] . ')';
+				}
+				continue;
+			}
 			$value = $this->sanitize( $field, $value );
 
 			if ( ! empty( $field['required'] ) && $this->is_empty( $value ) ) {
