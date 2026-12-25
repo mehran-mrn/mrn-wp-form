@@ -88,6 +88,19 @@ $file_only = $validator->validate(
 );
 $assert( array() === $file_only['errors'], 'Related requirement should accept the file field by itself.' );
 
+$multi_select = array(
+	array(
+		'type' => 'select', 'selectMode' => 'multiple', 'key' => 'topics', 'label' => 'Topics',
+		'required' => true, 'choices' => array( 'Shipping', 'Support' ),
+	),
+);
+$selected = $validator->validate( $multi_select, array( 'topics' => array( 'Shipping', 'Support', 'Shipping' ) ) );
+$assert( array( 'Shipping', 'Support' ) === ( $selected['values']['topics'] ?? null ), 'Multiple selections should be stored as distinct values.' );
+foreach ( array( array(), array( 'Support', 'Unknown' ), array( array( 'Support' ) ), 'Support' ) as $invalid_selection ) {
+	$result = $validator->validate( $multi_select, array( 'topics' => $invalid_selection ) );
+	$assert( isset( $result['errors']['topics'] ), 'Required multi-select should reject missing, unlisted, or malformed selections.' );
+}
+
 if ( $failures ) {
 	fwrite( STDERR, implode( PHP_EOL, $failures ) . PHP_EOL );
 	exit( 1 );

@@ -61,3 +61,66 @@
 .mrnf-location-editor li button {
 	margin-inline-start: .5rem;
 }
+
+html:has(.mrnf-coverage-map[open]) {
+	overflow: hidden;
+}
+
+.mrnf-coverage-map {
+	box-sizing: border-box;
+	padding: clamp(.65rem, 2vw, 1.25rem);
+	border: 0;
+	border-radius: 12px;
+	background: #fff;
+	color: #1d2327;
+}
+
+dialog.mrnf-coverage-map[open] {
+	display: grid;
+	grid-template-rows: auto auto auto auto minmax(12rem, 1fr) auto;
+	gap: .6rem;
+	width: min(96vw, 90rem);
+	max-width: none;
+	height: 92vh;
+	height: 92dvh;
+	max-height: none;
+	margin: auto;
+	overflow: auto;
+	overscroll-behavior: contain;
+	box-shadow: 0 16px 70px #0004;
+}
+
+.mrnf-coverage-map::backdrop {
+	background: rgb(9 19 43 / 58%);
+}
+
+.mrnf-coverage-map__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .6rem;
+}
+
+.mrnf-coverage-map__header h2,
+.mrnf-coverage-map .mrnf-location__status {
+	margin: 0;
+}
+
+dialog.mrnf-coverage-map .mrnf-location__map {
+	grid-row: 5;
+	min-height: 12rem;
+	margin: 0;
+}
+
+dialog.mrnf-coverage-map .mrnf-location__status {
+	grid-row: 6;
+}
+
+@media (max-width: 600px) {
+	dialog.mrnf-coverage-map[open] {
+		inset: 0;
+		width: 100vw;
+		height: 100dvh;
+		border-radius: 0;
+	}
+}

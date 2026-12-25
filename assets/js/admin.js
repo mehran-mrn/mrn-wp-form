@@ -346,7 +346,8 @@
     }
     if (field.type === 'select') {
       html += '<section class="mrnf-inspector-section">' + input(i18n.selectMode, 'selectMode', field.selectMode || 'native', 'select', [
-        { value: 'native', label: i18n.selectNative }, { value: 'dialog', label: i18n.selectDialog }
+        { value: 'native', label: i18n.selectNative }, { value: 'dialog', label: i18n.selectDialog },
+        { value: 'multiple', label: i18n.selectMultiple }
       ]) + '</section>';
     }
     if (typeDefinitions[field.type] && typeDefinitions[field.type].choices) {

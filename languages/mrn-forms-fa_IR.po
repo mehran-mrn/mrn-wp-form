@@ -1629,3 +1629,75 @@ msgstr "کلید مرورگری نقشهٔ گوگل"
 
 msgid "Enable Maps JavaScript API and Geocoding API, then restrict the key to your website."
 msgstr "سرویس‌های Maps JavaScript API و Geocoding API را فعال کنید و کلید را به دامنهٔ سایت خود محدود کنید."
+
+msgid "Multiple selections (dialog)"
+msgstr "انتخاب چندگانه (پنجرهٔ انتخاب)"
+
+msgid "Select one or more options"
+msgstr "یک یا چند گزینه انتخاب کنید"
+
+msgid "Apply selection"
+msgstr "اعمال انتخاب"
+
+msgid "Coverage map"
+msgstr "نقشهٔ محدودهٔ خدمت"
+
+msgid "Open coverage map"
+msgstr "باز کردن نقشهٔ محدودهٔ خدمت"
+
+msgid "Close map"
+msgstr "بستن نقشه"
+
+msgid "Draw the service areas and exclusions. Only meeting points inside the service area are offered."
+msgstr "محدوده‌های خدمت و نواحی خارج از پوشش را رسم کنید. فقط نقاط ملاقات داخل محدودهٔ خدمت نمایش داده می‌شوند."
+
+msgid "Search for a place to center the map"
+msgstr "جست‌وجوی مکان برای تنظیم مرکز نقشه"
+
+msgid "Find address"
+msgstr "یافتن آدرس"
+
+msgid "Draw service area"
+msgstr "رسم محدودهٔ خدمت"
+
+msgid "Draw exclusion"
+msgstr "رسم ناحیهٔ خارج از پوشش"
+
+msgid "Add meeting point"
+msgstr "افزودن نقطهٔ ملاقات"
+
+msgid "Finish area"
+msgstr "پایان رسم محدوده"
+
+msgid "Undo last corner"
+msgstr "حذف آخرین گوشه"
+
+msgid "Cancel drawing"
+msgstr "لغو رسم"
+
+msgid "Click corners on the map, then choose Finish area."
+msgstr "گوشه‌های محدوده را روی نقشه مشخص کنید، سپس «پایان رسم محدوده» را بزنید."
+
+msgid "Name the meeting point, then click its entrance on the map."
+msgstr "نام نقطهٔ ملاقات را وارد کنید، سپس ورودی آن را روی نقشه مشخص کنید."
+
+msgid "Meeting point name and directions"
+msgstr "نام و نشانی نقطهٔ ملاقات"
+
+msgid "Finish or cancel the current drawing before saving."
+msgstr "پیش از ذخیره، رسم محدوده را کامل یا لغو کنید."
+
+msgid "Place at least three different corners on the map."
+msgstr "دست‌کم سه گوشهٔ متفاوت را روی نقشه مشخص کنید."
+
+msgid "Service areas"
+msgstr "محدوده‌های خدمت"
+
+msgid "Excluded areas"
+msgstr "نواحی خارج از پوشش"
+
+msgid "Enter a name and a description of where to meet."
+msgstr "نام و نشانی محل ملاقات را وارد کنید."
+
+msgid "Add a Google Maps browser key in MRN Form → Settings to open the map."
+msgstr "برای باز کردن نقشه، کلید مرورگری نقشهٔ گوگل را در تنظیمات MRN Forms وارد کنید."

@@ -23,8 +23,17 @@
 
     element('p', labels.locationHelp);
     const open = button(labels.openMap, openMap);
-    const editor = element('div');
-    editor.hidden = true;
+    const modal = typeof document.createElement('dialog').showModal === 'function';
+    const editor = element(modal ? 'dialog' : 'div');
+    editor.className = 'mrnf-coverage-map';
+    editor.hidden = !modal;
+    const headingId = 'mrnf-coverage-title-' + field.id;
+    const header = element('div', '', editor);
+    header.className = 'mrnf-coverage-map__header';
+    element('h2', labels.coverageMap, header).id = headingId;
+    editor.setAttribute('aria-labelledby', headingId);
+    if (modal) open.setAttribute('aria-haspopup', 'dialog');
+    button(labels.closeMap, closeMap, header);
     const searchRow = element('div', '', editor);
     searchRow.className = 'mrnf-location__row';
     const searchInput = element('input', '', searchRow);
@@ -34,8 +43,6 @@
     searchInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); search(); }
     });
-    const mapContainer = element('div', '', editor);
-    mapContainer.className = 'mrnf-location__map';
     const tools = element('div', '', editor);
     tools.className = 'mrnf-location__row';
     const actions = [
@@ -53,8 +60,14 @@
     meetingLabel.addEventListener('keydown', event => {
       if (event.key === 'Enter') event.preventDefault();
     });
-    const status = element('p');
+    const mapContainer = element('div', '', editor);
+    mapContainer.className = 'mrnf-location__map';
+    const status = element('p', '', editor);
+    status.className = 'mrnf-location__status';
     status.setAttribute('role', 'status');
+    const openStatus = element('p');
+    openStatus.className = 'mrnf-location__status';
+    openStatus.setAttribute('role', 'status');
     const list = element('ul');
     let view;
     let mode;
@@ -65,6 +78,7 @@
 
     root.mrnfCanSave = () => {
       if (!mode) return true;
+      openMap();
       status.textContent = mrnfLocation.finishFirst;
       cancel.focus();
       return false;
@@ -143,12 +157,29 @@
       redraw();
     }
 
+    function closeMap() {
+      if (modal) {
+        editor.close();
+      } else {
+        editor.hidden = true;
+        open.focus();
+      }
+    }
+
     async function openMap() {
-      if (view) return;
-      open.disabled = true;
-      editor.hidden = false;
+      if (modal) {
+        if (!editor.open) editor.showModal();
+      } else {
+        editor.hidden = false;
+      }
+      if (view || mapContainer.hasAttribute('aria-busy')) return;
+      openStatus.textContent = '';
+      mapContainer.setAttribute('aria-busy', 'true');
+      actions.forEach(action => { action.disabled = true; });
       try {
-        view = await mrnfLocationMap.create(mapContainer, config);
+        await mrnfLocationMap.load();
+        if (modal ? !editor.open : editor.hidden) return;
+        view = await mrnfLocationMap.create(mapContainer, config, 'greedy');
         view.map.addListener('click', event => {
           if (!mode || !event.latLng) return;
           const raw = event.latLng.toJSON();
@@ -168,13 +199,13 @@
             drawPreview();
           }
         });
-        open.hidden = true;
         redraw();
       } catch (error) {
-        editor.hidden = true;
-        status.textContent = error.message || mrnfLocation.mapError;
+        closeMap();
+        openStatus.textContent = error.message || mrnfLocation.mapError;
       } finally {
-        open.disabled = false;
+        mapContainer.removeAttribute('aria-busy');
+        updateActions();
       }
     }
 

@@ -10,6 +10,9 @@
     if (elements[0].type === 'file') {
       return elements[0].files && elements[0].files.length ? elements[0].files[0].name : '';
     }
+    if (elements[0].multiple && elements[0].tagName === 'SELECT') {
+      return Array.from(elements[0].selectedOptions, function (option) { return option.value; }).join(',');
+    }
     if (elements[0].type === 'checkbox' || elements[0].type === 'radio') {
       return Array.prototype.filter.call(elements, function (element) { return element.checked; })
         .map(function (element) { return element.value; }).join(',');
@@ -287,7 +290,9 @@
     var dialog = document.createElement('dialog');
     if (!dialog.showModal || !window.fetch) { return; }
     var field = select.closest('[data-mrnf-field]');
-    var title = fieldLabel(field) || select.options[0].text;
+    var multiple = select.multiple;
+    var placeholder = multiple ? select.dataset.placeholder : select.options[0].text;
+    var title = fieldLabel(field) || placeholder;
     var fa = select.matches(':lang(fa)');
     var id = 'mrnf-picker-' + index;
     function button(text, style, action) {
@@ -307,8 +312,22 @@
     select.hidden = true;
     select.addEventListener('invalid', function (event) { event.preventDefault(); });
     select.mrnfSyncPicker = function () {
-      var value = (select.selectedOptions[0] || select.options[0]).text;
-      if (trigger.textContent !== value) { trigger.textContent = value; }
+      var selected = Array.from(select.selectedOptions, function (option) { return option.text; });
+      var value = selected.length ? selected.join(', ') : placeholder;
+      var summary = JSON.stringify(selected);
+      if (trigger.dataset.summary !== summary) {
+        trigger.dataset.summary = summary;
+        trigger.textContent = value;
+        if (multiple && selected.length) {
+          var tags = selected.map(function (text) {
+            var tag = document.createElement('span');
+            tag.className = 'mrnf-picker-tag';
+            tag.textContent = text;
+            return tag;
+          });
+          trigger.replaceChildren(...tags);
+        }
+      }
       trigger.setAttribute('aria-label', title + (select.hasAttribute('aria-required') ? ' * ' : ' ') + value);
       trigger.disabled = select.disabled;
     };
@@ -319,7 +338,7 @@
       field.classList.remove('is-invalid');
     });
 
-    dialog.className = 'mrnf-picker';
+    dialog.className = 'mrnf-picker' + (multiple ? ' mrnf-picker--multiple' : '');
     dialog.setAttribute('aria-labelledby', id + '-title');
     var header = document.createElement('div');
     var heading = document.createElement('strong');
@@ -331,6 +350,31 @@
     var list = document.createElement('div');
     list.className = 'mrnf-picker-list';
     dialog.append(header, list);
+    var draft = new Set();
+    var clearLabel = fa ? 'پاک کردن انتخاب' : mrnfFrontend.clearSelection;
+    if (multiple) {
+      var footer = document.createElement('div');
+      footer.className = 'mrnf-picker-footer';
+      var clear = button(clearLabel, 'clear', function () {
+        draft.clear();
+        list.querySelectorAll('[aria-pressed="true"]').forEach(function (row) {
+          row.setAttribute('aria-pressed', 'false');
+        });
+      });
+      footer.append(clear, button(mrnfFrontend.applySelection, 'apply', function () {
+        var changed = false;
+        Array.from(select.options).forEach(function (option) {
+          var selected = draft.has(option);
+          if (option.selected !== selected) {
+            option.selected = selected;
+            changed = true;
+          }
+        });
+        dialog.close();
+        if (changed) { selectionChanged(); }
+      }));
+      dialog.append(footer);
+    }
     dialog.onclick = function (event) {
       if (event.target !== dialog) { return; }
       var box = dialog.getBoundingClientRect();
@@ -341,14 +385,23 @@
     function openPicker() {
       if (!dialog.isConnected) { select.form.after(dialog); }
       list.textContent = '';
+      draft = new Set(select.selectedOptions);
       Array.from(select.options).forEach(function (option) {
         if (option.disabled || option.hidden || !option.value) { return; }
-        var row = button(option.text, 'choice', function () { choose(option.value); });
+        var row = button(option.text, 'choice', function () {
+          if (!multiple) { choose(option.value); return; }
+          if (draft.has(option)) {
+            draft.delete(option);
+          } else {
+            draft.add(option);
+          }
+          row.setAttribute('aria-pressed', String(draft.has(option)));
+        });
         row.setAttribute('aria-pressed', String(option.selected));
         list.append(row);
       });
-      if (select.value) {
-        list.append(button(fa ? 'پاک کردن انتخاب' : mrnfFrontend.clearSelection, 'clear', function () { choose(''); }));
+      if (!multiple && select.value) {
+        list.append(button(clearLabel, 'clear', function () { choose(''); }));
       }
       var active = list.querySelector('[aria-pressed="true"]') || list.firstElementChild || close;
       active.autofocus = true;
@@ -359,6 +412,9 @@
       dialog.close();
       if (select.value === value) { return; }
       select.value = value;
+      selectionChanged();
+    }
+    function selectionChanged() {
       select.dispatchEvent(new Event('input', { bubbles: true }));
       select.dispatchEvent(new Event('change', { bubbles: true }));
     }

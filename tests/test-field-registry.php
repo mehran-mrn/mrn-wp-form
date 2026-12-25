@@ -53,7 +53,7 @@ if ( '' !== $invalid_relation[0]['validation']['requiredWithout'] ) {
 	$failures[] = 'Required-without should discard a missing related field key.';
 }
 
-foreach ( array( '' => 'native', 'dialog' => 'dialog', 'unknown' => 'native' ) as $mode => $expected ) {
+foreach ( array( '' => 'native', 'dialog' => 'dialog', 'multiple' => 'multiple', 'unknown' => 'native' ) as $mode => $expected ) {
 	$select = Field_Registry::normalize( 'select', $mode ? array( 'selectMode' => $mode ) : array() );
 	if ( $expected !== $select['selectMode'] ) {
 		$failures[] = 'Unexpected select display mode for ' . $mode;

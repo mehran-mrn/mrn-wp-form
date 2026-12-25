@@ -44,6 +44,7 @@ final class Renderer {
 				'network'         => __( 'Could not connect to the server. Please try again.', 'mrn-forms' ),
 				'close'           => __( 'Close', 'mrn-forms' ),
 				'clearSelection'  => __( 'Clear selection', 'mrn-forms' ),
+				'applySelection'  => __( 'Apply selection', 'mrn-forms' ),
 				'smsCodeRequired' => __( 'Request and enter the SMS verification code first.', 'mrn-forms' ),
 				/* translators: 1: field label, 2: related field label. */
 				'requiredWithout' => __( 'At least one of “%1$s” or “%2$s” must be provided.', 'mrn-forms' ),
@@ -189,12 +190,22 @@ final class Renderer {
 			return;
 		}
 		if ( 'select' === $type ) {
-			if ( 'dialog' === ( $field['selectMode'] ?? '' ) ) {
+			$mode        = $field['selectMode'] ?? 'native';
+			$multiple    = 'multiple' === $mode;
+			$placeholder = $field['placeholder'] ? $field['placeholder'] : ( $multiple ? __( 'Select one or more options', 'mrn-forms' ) : __( 'Select an option', 'mrn-forms' ) );
+			if ( $multiple ) {
+				$name  .= '[]';
+				$attrs .= ' multiple data-mrnf-picker="dialog" data-placeholder="' . esc_attr( $placeholder ) . '"';
+			} elseif ( 'dialog' === $mode ) {
 				$attrs .= ' data-mrnf-picker="dialog"';
 			}
-			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $attrs . '><option value="">' . esc_html( $field['placeholder'] ? $field['placeholder'] : __( 'Select an option', 'mrn-forms' ) ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes are built from escaped values.
+			if ( ! $multiple ) {
+				echo '<option value="">' . esc_html( $placeholder ) . '</option>';
+			}
 			foreach ( $field['choices'] as $choice ) {
-				echo '<option value="' . esc_attr( $choice ) . '"' . selected( $field['default'], $choice, false ) . '>' . esc_html( $choice ) . '</option>';
+				$is_selected = $multiple ? in_array( $choice, (array) $field['default'], true ) : $field['default'] === $choice;
+				echo '<option value="' . esc_attr( $choice ) . '"' . selected( $is_selected, true, false ) . '>' . esc_html( $choice ) . '</option>';
 			}
 			echo '</select>';
 			return;

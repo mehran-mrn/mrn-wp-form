@@ -46,6 +46,12 @@ final class Validator {
 				}
 				continue;
 			}
+			if ( 'select' === $field['type'] && 'multiple' === ( $field['selectMode'] ?? '' ) && '' !== $value ) {
+				if ( ! is_array( $value ) || array_filter( $value, static fn( $item ): bool => ! is_string( $item ) ) ) {
+					$errors[ $key ] = __( 'The selected option is invalid.', 'mrn-forms' );
+					continue;
+				}
+			}
 			$value = $this->sanitize( $field, $value );
 
 			if ( ! empty( $field['required'] ) && $this->is_empty( $value ) ) {
@@ -149,7 +155,7 @@ final class Validator {
 			return true;
 		}
 		$actual = $input[ $condition['field'] ] ?? '';
-		$actual = is_array( $actual ) ? implode( ',', array_map( 'strval', $actual ) ) : (string) $actual;
+		$actual = is_array( $actual ) ? implode( ',', array_filter( $actual, 'is_scalar' ) ) : (string) $actual;
 		$target = (string) ( $condition['value'] ?? '' );
 		return match ( $condition['operator'] ?? 'equals' ) {
 			'not_equals' => $actual !== $target,
@@ -169,6 +175,10 @@ final class Validator {
 	 */
 	private function sanitize( array $field, mixed $value ): mixed {
 		$type = $field['type'];
+		if ( 'select' === $type && 'multiple' === ( $field['selectMode'] ?? '' ) ) {
+			$items = is_array( $value ) ? array_filter( $value, 'is_string' ) : array();
+			return array_values( array_unique( array_map( 'sanitize_text_field', $items ) ) );
+		}
 		if ( 'checkbox' === $type ) {
 			return array_values( array_map( 'sanitize_text_field', is_array( $value ) ? $value : array( $value ) ) );
 		}

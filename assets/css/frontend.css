@@ -92,7 +92,20 @@
 .mrnf-field textarea { min-height: 8rem; resize: vertical; }
 .mrnf-field select[hidden] { display: none; }
 .mrnf-field .mrnf-picker-trigger { cursor: pointer; text-align: start; overflow-wrap: anywhere; }
-.mrnf-field select,
+.mrnf-field select[multiple] { appearance: auto; }
+.mrnf-field select[multiple] + .mrnf-picker-trigger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.mrnf-picker-tag {
+  max-inline-size: 100%;
+  padding: .18em .55em;
+  border-radius: .5em;
+  background: color-mix(in srgb, var(--mrnf-primary) 12%, var(--mrnf-bg));
+}
+.mrnf-field select:not([multiple]),
 .mrnf-field .mrnf-picker-trigger {
   background-image:
     linear-gradient(45deg, transparent 50%, var(--mrnf-primary) 50%),
@@ -103,7 +116,7 @@
   padding-inline-end: 2.3rem;
 }
 
-.mrnf-shell[dir="ltr"] .mrnf-field select,
+.mrnf-shell[dir="ltr"] .mrnf-field select:not([multiple]),
 .mrnf-shell[dir="ltr"] .mrnf-field .mrnf-picker-trigger {
   background-position: calc(100% - 1rem) 50%, calc(100% - 1rem - 5px) 50%;
 }
@@ -462,6 +475,27 @@ html:has(dialog.mrnf-picker[open]) { overflow: hidden; }
   font: bold 14px/1 sans-serif;
 }
 .mrnf-picker button.mrnf-picker-clear { text-align: center; text-decoration: underline; font-size: .9em; }
+.mrnf-shell dialog.mrnf-picker--multiple[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.mrnf-picker--multiple .mrnf-picker-list { min-height: 0; padding-bottom: 12px; }
+.mrnf-picker--multiple .mrnf-picker-choice::after { border-radius: 5px; }
+.mrnf-picker-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding: 10px 18px max(14px, env(safe-area-inset-bottom));
+}
+.mrnf-picker button.mrnf-picker-apply {
+  padding-inline: 16px;
+  border: 1px solid var(--mrnf-primary);
+  border-radius: var(--mrnf-radius);
+  background: var(--mrnf-primary);
+  color: #fff;
+}
 @media (max-width: 600px) {
   .mrnf-shell dialog.mrnf-picker {
     width: 100%;

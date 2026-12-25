@@ -41,7 +41,7 @@
     return loading;
   }
 
-  async function create(container, config) {
+  async function create(container, config, gestureHandling = 'cooperative') {
     const maps = await load();
     const map = new maps.Map(container, {
       center: config.center || { lat: 0, lng: 0 },
@@ -50,7 +50,7 @@
       fullscreenControl: false,
       mapTypeControl: false,
       clickableIcons: false,
-      gestureHandling: 'cooperative'
+      gestureHandling
     });
     const bounds = new maps.LatLngBounds();
     config.allowed.flat().concat(config.meetings.map(meeting => meeting.point)).forEach(point => bounds.extend(point));
@@ -95,5 +95,5 @@
     return response.results.slice(0, 5);
   }
 
-  window.mrnfLocationMap = { create, coverage, pin, search };
+  window.mrnfLocationMap = { load, create, coverage, pin, search };
 }());
