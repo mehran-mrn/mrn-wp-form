@@ -124,20 +124,13 @@
     var notice = form.querySelector('.mrnf-form__notice');
     var text = notice.querySelector('.mrnf-form__notice-text');
     var close = notice.querySelector('.mrnf-form__notice-close');
-    text.textContent = message || '';
-    notice.className = 'mrnf-form__notice is-' + type + (type === 'success' ? ' is-toast' : '');
+    notice.className = 'mrnf-form__notice is-' + type;
     notice.hidden = false;
+    text.textContent = message || '';
     if (close) { close.setAttribute('aria-label', mrnfFrontend.close || 'Close'); }
-    if (type === 'success') {
-      window.requestAnimationFrame(function () { notice.classList.add('is-visible'); });
-      window.clearTimeout(notice.mrnfDismissTimer);
-      notice.mrnfDismissTimer = window.setTimeout(function () {
-        notice.classList.remove('is-visible');
-        window.setTimeout(function () { notice.hidden = true; }, 220);
-      }, 6500);
-      return;
-    }
-    notice.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    notice.tabIndex = -1;
+    notice.focus({ preventScroll: true });
+    notice.scrollIntoView({ behavior: 'instant', block: 'center' });
   }
 
   function refreshNonce(form) {
@@ -424,15 +417,20 @@
   document.querySelectorAll('[data-mrnf-form]').forEach(function (form) {
     var initialNotice = form.querySelector('.mrnf-form__notice');
     var noticeClose = initialNotice.querySelector('.mrnf-form__notice-close');
+    var actions = form.querySelector('.mrnf-form__actions');
+    if (actions) { actions.before(initialNotice); }
     noticeClose.addEventListener('click', function () {
-      window.clearTimeout(initialNotice.mrnfDismissTimer);
-      initialNotice.classList.remove('is-visible');
-      window.setTimeout(function () { initialNotice.hidden = true; }, 220);
+      initialNotice.hidden = true;
+      form.querySelector('.mrnf-submit').focus();
     });
-    if (initialNotice.classList.contains('is-toast') && !initialNotice.hidden) {
-      window.requestAnimationFrame(function () { initialNotice.classList.add('is-visible'); });
-      initialNotice.mrnfDismissTimer = window.setTimeout(function () { noticeClose.click(); }, 6500);
+    if (!initialNotice.hidden && initialNotice.classList.contains('is-success')) {
+      showNotice(form, initialNotice.querySelector('.mrnf-form__notice-text').textContent, 'success');
     }
+    function clearConfirmation() {
+      if (initialNotice.classList.contains('is-success')) { initialNotice.hidden = true; }
+    }
+    form.addEventListener('input', clearConfirmation);
+    form.addEventListener('change', clearConfirmation);
 
     updateConditions(form);
     var sms = setupSms(form);
@@ -446,6 +444,7 @@
       }
       event.preventDefault();
       if (submitting) { return; }
+      clearConfirmation();
       clearErrors(form);
       updateConditions(form);
 
@@ -493,10 +492,10 @@
         if (!data) {
           return;
         }
-        showNotice(form, data.message, 'success');
         form.reset();
         if (sms) { sms.reset(); }
         updateConditions(form);
+        showNotice(form, data.message, 'success');
         if (data.redirect) {
           window.setTimeout(function () { window.location.assign(data.redirect); }, 500);
         }

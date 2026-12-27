@@ -106,13 +106,16 @@ final class Submission_Handler {
 		}
 
 		do_action( 'mrnf_after_entry_created', $entry_id, $form, $values );
-		$email_results = $this->notifications->send( $form, $values, (int) $entry_id );
+		$email_results = $entry_id
+			? Notification_Queue::enqueue( $form, $values, (int) $entry_id )
+			: $this->notifications->send( $form, $values, 0 );
 		do_action( 'mrnf_after_submission', $entry_id, $form, $values, $email_results );
 
-		$response = array(
+		$confirmation = trim( $form['settings']['successMessage'] ?? '' );
+		$response     = array(
 			'success'  => true,
 			'entryId'  => (int) $entry_id,
-			'message'  => $form['settings']['successMessage'],
+			'message'  => $confirmation ? $confirmation : __( 'Thank you! Your information was received successfully.', 'mrn-forms' ),
 			'redirect' => $form['settings']['redirectUrl'],
 		);
 

@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.15.0
+Stable tag: 1.18.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,22 @@ Each site administrator can register a scoped Dropbox App Folder app, allow publ
 In automatic mode the site sends a random reference, destination folder, year and optional deadline to Dropbox on submission. Dropbox receives uploaded documents directly. The integration does not send responses or email addresses to the Dropbox API. Do not collect the same documents through a regular file field. Anyone with the emailed link can submit files until the request closes. Deadlines require a compatible plan. Zero means no deadline. Closing requests and deleting documents are separate actions in Dropbox, including after disconnect or uninstall. Review mail logging and update your privacy notice before use. [Terms](https://www.dropbox.com/terms) and [Privacy](https://www.dropbox.com/privacy).
 
 == Changelog ==
+
+= 1.18.1 =
+* Show the same shared Dropbox filename prefix and example in customer invitations and administrator emails.
+
+= 1.18.0 =
+* Edit equivalent admin alerts as one comma-separated recipient list. Skip blank recipients, deduplicate addresses and send privately.
+
+= 1.17.0 =
+* Stored entries now use background email jobs with per-recipient status and two automatic retries after reported failures. Forms without entry storage still send synchronously.
+* Keep WP-Cron running for recovery if loopback requests fail. Interrupted attempts require manual review before resending.
+
+= 1.16.1 =
+* Persistent inline submission confirmations, keyboard focus and fallback text.
+
+= 1.16.0 =
+* Inbox notification counts, per-recipient history, targeted retries and Email Delivery Hub links. Older logs remain read-only.
 
 = 1.15.0 =
 * Style each calendar button independently with Outline (default), Filled, Soft or Link. Use the form primary color or choose a custom color.

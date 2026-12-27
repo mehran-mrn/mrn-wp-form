@@ -32,6 +32,7 @@ final class Admin {
 	 * @return void
 	 */
 	public function register(): void {
+		add_action( 'admin_post_mrnf_retry', array( new Notification_History( $this->forms, $this->entries ), 'retry' ) );
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'admin_post_mrnf_save_form', array( $this, 'save_form' ) );
@@ -350,6 +351,7 @@ final class Admin {
 				'notifications' => Form_Repository::default_notifications(),
 			);
 		}
+		$form['notifications'] = Form_Repository::recipient_lists( $form['notifications'] );
 		$this->header( 'builder', $form['id'] ? __( 'Edit form', 'mrn-forms' ) : __( 'New form', 'mrn-forms' ) );
 		$this->notice();
 		?>
@@ -436,7 +438,7 @@ final class Admin {
 		?>
 		<main class="mrnf-admin__content">
 			<section class="mrnf-panel">
-				<div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Saved entries', 'mrn-forms' ); ?></span><h2><?php esc_html_e( 'Inbox', 'mrn-forms' ); ?></h2><p><?php esc_html_e( 'Review, organize, and export submissions.', 'mrn-forms' ); ?></p></div><a class="mrnf-button" href="
+				<div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Saved entries', 'mrn-forms' ); ?></span><h2><?php esc_html_e( 'Inbox', 'mrn-forms' ); ?></h2><p><?php esc_html_e( 'Review, organize, and export submissions.', 'mrn-forms' ); ?></p><?php Notification_Queue::health(); ?></div><a class="mrnf-button" href="
 				<?php
 				echo esc_url(
 					wp_nonce_url(
@@ -746,7 +748,7 @@ final class Admin {
 				?>
 				<article class="mrnf-notification" data-notification-index="<?php echo esc_attr( (string) $index ); ?>">
 					<header><div><span class="dashicons dashicons-email-alt"></span><input value="<?php echo esc_attr( $notification['name'] ); ?>" data-notification-key="name"></div><label class="mrnf-mini-switch"><input type="checkbox" <?php checked( $notification['enabled'] ); ?> data-notification-key="enabled"><i></i></label></header>
-					<div class="mrnf-field-grid"><label class="mrnf-input"><span><?php esc_html_e( 'Recipient', 'mrn-forms' ); ?></span><input dir="ltr" value="<?php echo esc_attr( $notification['to'] ); ?>" data-notification-key="to"></label><label class="mrnf-input"><span><?php esc_html_e( 'Reply-To', 'mrn-forms' ); ?></span><input dir="ltr" value="<?php echo esc_attr( $notification['replyTo'] ); ?>" data-notification-key="replyTo"></label></div>
+					<label class="mrnf-input"><span><?php esc_html_e( 'Recipients (comma-separated)', 'mrn-forms' ); ?></span><input dir="ltr" placeholder="first@example.com, second@example.com" value="<?php echo esc_attr( $notification['to'] ); ?>" data-notification-key="to"><small><?php esc_html_e( 'Each address receives a separate email. Leave blank to skip this notification.', 'mrn-forms' ); ?></small></label><div class="mrnf-field-grid"><label class="mrnf-input"><span><?php esc_html_e( 'Reply-To', 'mrn-forms' ); ?></span><input dir="ltr" value="<?php echo esc_attr( $notification['replyTo'] ); ?>" data-notification-key="replyTo"></label></div>
 					<label class="mrnf-input"><span><?php esc_html_e( 'Subject', 'mrn-forms' ); ?></span><input value="<?php echo esc_attr( $notification['subject'] ); ?>" data-notification-key="subject"></label>
 					<label class="mrnf-input"><span><?php esc_html_e( 'Email body (basic HTML is allowed)', 'mrn-forms' ); ?></span><textarea rows="6" data-notification-key="body"><?php echo esc_textarea( $notification['body'] ); ?></textarea></label>
 					<div class="mrnf-notification__routing">
@@ -792,6 +794,7 @@ final class Admin {
 		<main class="mrnf-admin__content">
 			<div class="mrnf-detail-head"><a class="mrnf-button" href="<?php echo esc_url( $this->page_url( 'entries' ) ); ?>"><?php echo esc_html( is_rtl() ? '→' : '←' ); ?> <?php esc_html_e( 'Back to inbox', 'mrn-forms' ); ?></a><div><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span>#<?php echo esc_html( (string) $entry['id'] ); ?></span></div></div>
 			<?php Dropbox_Admin::entry( Database::decode( $entry['dropbox_json'] ?? '' ) ); ?>
+			<?php Notification_History::render( $entry, $form ); ?>
 			<section class="mrnf-detail-grid">
 				<article class="mrnf-panel"><div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Responses', 'mrn-forms' ); ?></span><h2><?php echo esc_html( $form['title'] ?? __( 'Deleted form', 'mrn-forms' ) ); ?></h2></div></div><dl class="mrnf-entry-values">
 				<?php
@@ -825,8 +828,9 @@ final class Admin {
 	 * @return void
 	 */
 	private function entries_table( array $entries, bool $compact = false ): void {
+		$history = Notification_History::rows( array_column( $entries, 'id' ) );
 		?>
-		<div class="mrnf-table-wrap"><table class="mrnf-table"><thead><tr><th><?php esc_html_e( 'Status', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Form', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Response summary', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Traffic source', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Time', 'mrn-forms' ); ?></th>
+		<div class="mrnf-table-wrap"><table class="mrnf-table"><thead><tr><th><?php esc_html_e( 'Status', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Form', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Notifications', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Response summary', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Traffic source', 'mrn-forms' ); ?></th><th><?php esc_html_e( 'Time', 'mrn-forms' ); ?></th>
 		<?php
 		if ( ! $compact ) :
 			?>
@@ -834,12 +838,12 @@ final class Admin {
 		<?php
 		if ( ! $entries ) :
 			?>
-			<tr><td colspan="<?php echo esc_attr( $compact ? '5' : '6' ); ?>"><div class="mrnf-empty"><span class="dashicons dashicons-email"></span><b><?php esc_html_e( 'The inbox is empty', 'mrn-forms' ); ?></b><p><?php esc_html_e( 'New submissions will appear here.', 'mrn-forms' ); ?></p></div></td></tr><?php endif; ?>
+			<tr><td colspan="<?php echo esc_attr( $compact ? '6' : '7' ); ?>"><div class="mrnf-empty"><span class="dashicons dashicons-email"></span><b><?php esc_html_e( 'The inbox is empty', 'mrn-forms' ); ?></b><p><?php esc_html_e( 'New submissions will appear here.', 'mrn-forms' ); ?></p></div></td></tr><?php endif; ?>
 		<?php
 		foreach ( $entries as $entry ) :
 			$preview = array_slice( $entry['values'], 0, 2, true );
 			?>
-			<tr class="<?php echo 'unread' === $entry['status'] ? 'is-unread' : ''; ?>"><td><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><td><a class="mrnf-table__title" href="<?php echo esc_url( add_query_arg( 'entry_id', $entry['id'], $this->page_url( 'entries' ) ) ); ?>"><?php echo esc_html( $entry['form_title'] ?? '#' . $entry['form_id'] ); ?></a><small>#<?php echo esc_html( (string) $entry['id'] ); ?></small></td><td><span class="mrnf-entry-preview">
+			<tr class="<?php echo 'unread' === $entry['status'] ? 'is-unread' : ''; ?>"><td><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><td><a class="mrnf-table__title" href="<?php echo esc_url( add_query_arg( 'entry_id', $entry['id'], $this->page_url( 'entries' ) ) ); ?>"><?php echo esc_html( $entry['form_title'] ?? '#' . $entry['form_id'] ); ?></a><small>#<?php echo esc_html( (string) $entry['id'] ); ?></small></td><td><?php Notification_History::summary( $history[ $entry['id'] ] ?? array() ); ?></td><td><span class="mrnf-entry-preview">
 			<?php
 			foreach ( $preview as $value ) :
 				?>

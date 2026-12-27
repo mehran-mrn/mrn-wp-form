@@ -92,7 +92,6 @@ final class Renderer {
 				$query_notice = sanitize_text_field( wp_unslash( $_GET['mrnf_success'] ?? $_GET['mrnf_error'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only classic submission feedback.
 				$query_type   = isset( $_GET['mrnf_error'] ) ? 'error' : 'success'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				?>
-				<div class="mrnf-form__notice <?php echo $query_notice ? 'is-' . esc_attr( $query_type ) . ( 'success' === $query_type ? ' is-toast' : '' ) : ''; ?>" role="status" aria-live="polite" <?php echo $query_notice ? '' : 'hidden'; ?>><span class="mrnf-form__notice-text"><?php echo esc_html( $query_notice ); ?></span><button class="mrnf-form__notice-close" type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>">&times;</button></div>
 				<div class="mrnf-form__grid">
 					<?php foreach ( Form_Repository::public_fields( $form ) as $field ) : ?>
 						<?php echo $this->field( $field ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field method escapes values. ?>
@@ -103,6 +102,7 @@ final class Renderer {
 				<?php elseif ( $needs_sms ) : ?>
 					<p class="mrnf-form__notice is-error" role="status"><?php echo esc_html( Anar_Integration::unavailable()->get_error_message() ); ?></p>
 				<?php endif; ?>
+				<div class="mrnf-form__notice <?php echo $query_notice ? 'is-' . esc_attr( $query_type ) : ''; ?>" role="status" tabindex="-1" aria-live="polite" <?php echo $query_notice ? '' : 'hidden'; ?>><span class="mrnf-form__notice-text"><?php echo esc_html( $query_notice ); ?></span><button class="mrnf-form__notice-close" type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>">&times;</button></div>
 				<div class="mrnf-form__actions">
 					<button class="mrnf-submit" type="submit" <?php disabled( $needs_sms && ! $sms_ready ); ?>><span><?php echo esc_html( $settings['submitLabel'] ); ?></span><i aria-hidden="true">←</i></button>
 				</div>

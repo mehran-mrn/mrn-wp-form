@@ -358,6 +358,49 @@ final class Form_Repository {
 	}
 
 	/**
+	 * Normalize delimiters and duplicates while retaining merge tags.
+	 *
+	 * @param string $raw Recipient list.
+	 */
+	public static function recipient_list( string $raw ): string {
+		$unique = array();
+		foreach ( (array) preg_split( '/[\s,;،؛]+/u', $raw, -1, PREG_SPLIT_NO_EMPTY ) as $part ) {
+			$key              = str_contains( $part, '{' ) ? $part : strtolower( $part );
+			$unique[ $key ] ??= $part;
+		}
+		return implode( ', ', $unique );
+	}
+
+	/**
+	 * Consolidate identical static alerts in the editor without rewriting pending jobs.
+	 *
+	 * @param array $notices Notification definitions.
+	 */
+	public static function recipient_lists( array $notices ): array {
+		$groups = array();
+		$out    = array();
+		foreach ( $notices as $notice ) {
+			$notice['to'] = self::recipient_list( $notice['to'] ?? '' );
+			if ( str_contains( $notice['to'], '{field:' ) || str_starts_with( $notice['id'], 'submitter' ) ) {
+				$out[] = $notice;
+				continue;
+			}
+			$definition = $notice;
+			unset( $definition['name'], $definition['id'], $definition['to'] );
+			$key = wp_json_encode( $definition );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = count( $out );
+				$out[]          = $notice;
+				continue;
+			}
+			$i                 = $groups[ $key ];
+			$out[ $i ]['to']   = self::recipient_list( $out[ $i ]['to'] . ',' . $notice['to'] );
+			$out[ $i ]['name'] = preg_replace( '/\s*#?\d+$/u', '', $out[ $i ]['name'] );
+		}
+		return $out;
+	}
+
+	/**
 	 * Sanitize notification definitions.
 	 *
 	 * @param array<int, mixed> $notifications Notifications.
@@ -373,7 +416,7 @@ final class Form_Repository {
 				'id'        => sanitize_key( $raw['id'] ?? 'notification_' . $index ),
 				'name'      => sanitize_text_field( $raw['name'] ?? __( 'Email notification', 'mrn-forms' ) ),
 				'enabled'   => ! empty( $raw['enabled'] ),
-				'to'        => sanitize_text_field( $raw['to'] ?? '' ),
+				'to'        => self::recipient_list( sanitize_text_field( $raw['to'] ?? '' ) ),
 				'subject'   => sanitize_text_field( $raw['subject'] ?? '' ),
 				'body'      => wp_kses_post( $raw['body'] ?? '' ),
 				'replyTo'   => sanitize_text_field( $raw['replyTo'] ?? '' ),

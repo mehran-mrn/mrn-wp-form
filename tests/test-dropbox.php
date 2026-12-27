@@ -83,6 +83,19 @@ check_dbx( $mails[1]['to'] === array( 'admin@example.org' ) && str_contains( $ma
 check_dbx( ! str_contains( $wpdb->meta . $mails[1]['body'] . json_encode( $result ), $link ), 'Link isolation' );
 $ref = json_decode( $wpdb->meta, true )['path'];
 check_dbx( str_contains( $mails[0]['body'], $ref ) && str_contains( $mails[1]['body'], $ref ), 'Common reference' );
+$stored = json_decode( $wpdb->meta, true );
+$delivery = new \MRN\Form\Dropbox_Delivery( new Template_Engine(), new Entry_Repository() );
+$retry = array( 'channel' => 'dropbox_user', 'recipient' => 'client@example.org' );
+$values = array( 'customer' => $retry['recipient'] );
+$form = array( 'id' => 2, 'settings' => $s );
+$mails = array();
+$delivery->send( $form, $values, 42, $retry, $stored );
+check_dbx( ! $calls && count( $mails ) === 1 && str_contains( $mails[0]['body'], $ref ), 'Retry only original shared invitation' );
+$form['settings']['dropboxLink'] .= 'changed';
+$delivery->send( $form, $values, 42, $retry, $stored );
+check_dbx( count( $mails ) === 1, 'Changed links blocked' );
+$delivery->send( $form, $values, 42, array( 'channel' => 'dropbox_admin', 'recipient' => $s['dropboxAdmin'] ), $stored );
+check_dbx( count( $mails ) === 2 && ! str_contains( $mails[1]['body'], $link ), 'Manager only' );
 $fail = 'client@example.org';
 $run();
 check_dbx( str_contains( $wpdb->meta, 'mail_failed' ) && count( $mails ) === 2, 'Manager warned on mail failure' );
@@ -105,3 +118,7 @@ $reply = 'https://example.org/request/fake';
 $run();
 check_dbx( count( $mails ) === 1 && str_contains( $wpdb->meta, 'request_failed' ), 'Untrusted URL blocked' );
 echo "Dropbox tests passed.\n";
+
+function add_action( ...$args ) {}
+
+function remove_action( ...$args ) {}

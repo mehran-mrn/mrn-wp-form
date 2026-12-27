@@ -14,6 +14,13 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Entry_Repository {
 	/**
+	 * A worker updates its existing row instead of appending a second delivery.
+	 *
+	 * @param \Closure|null $delivery_report Optional queue completion callback.
+	 */
+	public function __construct( private ?\Closure $delivery_report = null ) {}
+
+	/**
 	 * Record a reference and delivery status without retaining the upload link.
 	 *
 	 * @param int   $id Entry ID.
@@ -149,16 +156,21 @@ final class Entry_Repository {
 	 * @param string $recipient Recipient.
 	 * @param string $status Status.
 	 * @param string $message Note.
+	 * @param string $route Notification routing key.
 	 * @return void
 	 */
-	public function log_notification( int $form_id, int $entry_id, string $recipient, string $status, string $message = '' ): void {
+	public function log_notification( int $form_id, int $entry_id, string $recipient, string $status, string $message = '', string $route = 'email' ): void {
+		if ( $this->delivery_report ) {
+			( $this->delivery_report )( $status, $message );
+			return;
+		}
 		global $wpdb;
 		$wpdb->insert(
 			Database::table( 'notification_logs' ),
 			array(
 				'form_id'    => $form_id,
 				'entry_id'   => $entry_id,
-				'channel'    => 'email',
+				'channel'    => $route,
 				'recipient'  => sanitize_email( $recipient ),
 				'status'     => sanitize_key( $status ),
 				'message'    => sanitize_text_field( $message ),

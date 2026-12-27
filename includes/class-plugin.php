@@ -48,6 +48,7 @@ final class Plugin {
 	private function boot(): void {
 		I18n::register();
 		Activator::maybe_upgrade();
+		Notification_Queue::register();
 		$forms          = new Form_Repository();
 		$entries        = new Entry_Repository();
 		$this->renderer = new Renderer( $forms );

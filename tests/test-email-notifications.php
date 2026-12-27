@@ -37,6 +37,12 @@ function do_action(): void {}
 function apply_filters( string $hook, mixed $value ): mixed { return $value; }
 function wp_mail( array $to, string $subject, string $body, array $headers ): bool {
 	global $sent_mail;
+	if ( ! empty( $GLOBALS['simulate_failure'] ) ) {
+		$GLOBALS['failure_hook']( new class {
+			public function get_error_message() { return 'Transport failure'; }
+		} );
+		return false;
+	}
 	$sent_mail[] = compact( 'to', 'subject', 'body', 'headers' );
 	return true;
 }
@@ -105,6 +111,25 @@ if ( 2 !== count( $wpdb->inserts ) || 'wp_mrnf_notification_logs' !== $wpdb->ins
 	$errors[] = 'Every delivery should be logged in the plugin table.';
 }
 
+$retry = $wpdb->inserts[1]['row'];
+$form['notifications'][1]['to'] .= ', other@example.com';
+$service->send( $form, $values, 42, $retry );
+if ( 3 !== count( $sent_mail ) || $sent_mail[2]['to'] !== array( 'user@example.com' ) ) {
+	$errors[] = 'Retry must reach the requested recipient only.';
+}
+$retry['recipient'] = 'unlisted@example.org';
+$service->send( $form, $values, 42, $retry );
+if ( 3 !== count( $sent_mail ) ) {
+	$errors[] = 'Changed recipient must be rejected.';
+}
+require_once dirname( __DIR__ ) . '/includes/class-notification-history.php';
+$rows = array_column( $wpdb->inserts, 'row' );
+$rows[1]['status'] = 'failed';
+ob_start();
+\MRN\Form\Notification_History::summary( array_reverse( $rows ) );
+if ( ! str_contains( ob_get_clean(), '2/2' ) ) {
+	$errors[] = 'Count only the latest attempt per route and recipient.';
+}
 $test_is_rtl = false;
 $engine      = new Template_Engine();
 $ltr_body    = $engine->render( '{all_fields}', $form, $values, 42 );
@@ -113,9 +138,21 @@ if ( ! str_contains( $ltr_email, '<html dir="ltr">' ) || ! str_contains( $ltr_em
 	$errors[] = 'English email documents should render with LTR direction and alignment.';
 }
 
+$simulate_failure = true;
+$service->send( $form, $values, 42, $rows[0] );
+$last = end( $wpdb->inserts )['row'];
+if ( 'failed' !== $last['status'] || 'Transport failure' !== $last['message'] || isset( $failure_hook ) ) {
+	$errors[] = 'Error capture or hook cleanup failed';
+}
 if ( $errors ) {
 	fwrite( STDERR, implode( PHP_EOL, $errors ) . PHP_EOL );
 	exit( 1 );
 }
 
 echo "Email notification tests passed.\n";
+
+function add_action( $name, $callback ) { $GLOBALS['failure_hook'] = $callback; }
+function wp_html_excerpt( $text, $len ) { return substr( $text, 0, $len ); }
+function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
+
+function remove_action( ...$args ) { unset( $GLOBALS['failure_hook'] ); }

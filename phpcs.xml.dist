@@ -18,11 +18,15 @@
 	<rule ref="WordPress.DB.DirectDatabaseQuery.DirectQuery">
 		<exclude-pattern>includes/class-form-repository.php</exclude-pattern>
 		<exclude-pattern>includes/class-entry-repository.php</exclude-pattern>
+		<exclude-pattern>includes/class-notification-queue.php</exclude-pattern>
+		<exclude-pattern>includes/class-notification-history.php</exclude-pattern>
 		<exclude-pattern>uninstall.php</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.DB.DirectDatabaseQuery.NoCaching">
 		<exclude-pattern>includes/class-form-repository.php</exclude-pattern>
 		<exclude-pattern>includes/class-entry-repository.php</exclude-pattern>
+		<exclude-pattern>includes/class-notification-queue.php</exclude-pattern>
+		<exclude-pattern>includes/class-notification-history.php</exclude-pattern>
 		<exclude-pattern>uninstall.php</exclude-pattern>
 	</rule>
 	<config name="testVersion" value="8.1-"/>

@@ -24,11 +24,13 @@ final class Activator {
 	}
 
 	/**
-	 * No scheduled tasks currently need cleanup.
+	 * Remove the scheduled queue worker.
 	 *
 	 * @return void
 	 */
-	public static function deactivate(): void {}
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( 'mrnf_queue_tick' );
+	}
 
 	/**
 	 * Upgrade when the code database version changes.
@@ -103,8 +105,15 @@ final class Activator {
 				recipient varchar(190) NOT NULL,
 				status varchar(20) NOT NULL,
 				message varchar(500) NOT NULL DEFAULT '',
+				job_key varchar(64) DEFAULT NULL,
+				attempts int unsigned NOT NULL DEFAULT 0,
+				run_at bigint(20) unsigned NOT NULL DEFAULT 0,
+				attempt_log text NULL,
+				config_hash varchar(64) DEFAULT NULL,
 				created_at datetime NOT NULL,
 				PRIMARY KEY  (id),
+				UNIQUE KEY job_key (job_key),
+				KEY due (status,run_at),
 				KEY entry_id (entry_id),
 				KEY form_id (form_id),
 				KEY status (status)

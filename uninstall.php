@@ -7,6 +7,9 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+wp_clear_scheduled_hook( 'mrnf_queue_tick' );
+delete_option( 'mrnf_worker_seen' );
+delete_option( 'mrnf_cron_seen' );
 delete_option( 'mrnf_dropbox' );
 $mrnf_settings = (array) get_option( 'mrnf_settings', array() );
 if ( empty( $mrnf_settings['delete_on_uninstall'] ) ) {
