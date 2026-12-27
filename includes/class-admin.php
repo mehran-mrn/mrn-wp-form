@@ -120,6 +120,9 @@ final class Admin {
 					'emptyCanvas'               => __( 'Drag fields from the sidebar or click them.', 'mrn-forms' ),
 					/* translators: %d: Number of fields in the form. */
 					'fieldCount'                => __( '%d fields', 'mrn-forms' ),
+					'calendarUrl'               => __( 'Google Calendar appointment schedule URL', 'mrn-forms' ),
+					'calendarHelp'              => __( 'Paste a public booking link. Appointments are confirmed in Google Calendar separately from submitting the form.', 'mrn-forms' ),
+					'calendarButton'            => __( 'Button text', 'mrn-forms' ),
 					'fieldLabel'                => __( 'Label', 'mrn-forms' ),
 					'fieldWidth'                => __( 'Field width', 'mrn-forms' ),
 					'fileSelect'                => __( 'Choose a file…', 'mrn-forms' ),
@@ -654,8 +657,6 @@ final class Admin {
 			</section>
 			<section class="mrnf-config-card"><div class="mrnf-config-card__head"><span class="dashicons dashicons-editor-alignleft"></span><div><b><?php esc_html_e( 'Layout and text', 'mrn-forms' ); ?></b></div></div>
 				<div class="mrnf-field-grid">
-					<label class="mrnf-input"><span><?php esc_html_e( 'Google Calendar appointment schedule URL (optional)', 'mrn-forms' ); ?></span><input type="url" value="<?php echo esc_attr( $settings['calendarUrl'] ?? '' ); ?>" data-mrnf-setting="calendarUrl"></label>
-					<label class="mrnf-input"><span><?php esc_html_e( 'Calendar button text', 'mrn-forms' ); ?></span><input type="text" value="<?php echo esc_attr( $settings['calendarLabel'] ?? '' ); ?>" data-mrnf-setting="calendarLabel"></label>
 					<label class="mrnf-input"><span><?php esc_html_e( 'Button text', 'mrn-forms' ); ?></span><input value="<?php echo esc_attr( $settings['submitLabel'] ); ?>" data-mrnf-setting="submitLabel"></label>
 					<label class="mrnf-input"><span><?php esc_html_e( 'Label position', 'mrn-forms' ); ?></span><select data-mrnf-setting="labelPosition"><option value="top" <?php selected( $settings['labelPosition'], 'top' ); ?>><?php esc_html_e( 'Above the field', 'mrn-forms' ); ?></option><option value="inline" <?php selected( $settings['labelPosition'], 'inline' ); ?>><?php esc_html_e( 'Beside the field', 'mrn-forms' ); ?></option><option value="hidden" <?php selected( $settings['labelPosition'], 'hidden' ); ?>><?php esc_html_e( 'Hidden', 'mrn-forms' ); ?></option></select></label>
 					<label class="mrnf-input"><span><?php esc_html_e( 'Direction', 'mrn-forms' ); ?></span><select data-mrnf-setting="direction"><option value="auto" <?php selected( $settings['direction'], 'auto' ); ?>><?php esc_html_e( 'Automatic', 'mrn-forms' ); ?></option><option value="rtl" <?php selected( $settings['direction'], 'rtl' ); ?>>RTL</option><option value="ltr" <?php selected( $settings['direction'], 'ltr' ); ?>>LTR</option></select></label>
@@ -746,7 +747,7 @@ final class Admin {
 						<div class="mrnf-field-grid">
 							<label class="mrnf-input"><span><?php esc_html_e( 'Source field', 'mrn-forms' ); ?></span><select data-notification-key="condition.field"><option value=""><?php esc_html_e( 'Select a field…', 'mrn-forms' ); ?></option>
 							<?php foreach ( $fields as $field ) : ?>
-								<?php if ( ! in_array( $field['type'], array( 'heading', 'html', 'file' ), true ) ) : ?>
+								<?php if ( ! in_array( $field['type'], array( 'heading', 'html', 'calendar', 'file' ), true ) ) : ?>
 									<option value="<?php echo esc_attr( $field['key'] ); ?>" <?php selected( $condition['field'], $field['key'] ); ?>><?php echo esc_html( $field['label'] ); ?></option>
 								<?php endif; ?>
 							<?php endforeach; ?>

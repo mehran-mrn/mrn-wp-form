@@ -145,6 +145,9 @@
   }
 
   function fieldControl(field) {
+    if (field.type === 'calendar') {
+      return '<div class="mrnf-canvas-control"><span class="dashicons dashicons-calendar"></span> ' + escapeHtml(field.calendarUrl ? 'Google Calendar' : i18n.calendarUrl) + '</div>';
+    }
     if (field.type === 'heading') {
       return '<div class="mrnf-canvas-control">' + escapeHtml(field.content || i18n.newSection) + '</div>';
     }
@@ -310,9 +313,12 @@
     }
     var html = '<div class="mrnf-inspector">';
     html += '<section class="mrnf-inspector-section"><b>' + escapeHtml(i18n.content) + '</b>';
-    html += input(i18n.fieldLabel, 'label', field.label);
+    html += input(field.type === 'calendar' ? i18n.calendarButton : i18n.fieldLabel, 'label', field.label);
     html += input(i18n.uniqueKey, 'key', field.key, 'text', null, format(i18n.helpMergeTag, field.key));
-    if (field.type === 'html' || field.type === 'heading') {
+    if (field.type === 'calendar') {
+      html += input(i18n.calendarUrl, 'calendarUrl', field.calendarUrl || '', 'text', null, i18n.calendarHelp);
+      html += input(i18n.description, 'description', field.description);
+    } else if (field.type === 'html' || field.type === 'heading') {
       html += input(i18n.content, 'content', field.content, 'textarea');
     } else {
       if (field.type !== 'consent' && field.type !== 'hidden' && field.type !== 'file') {
@@ -541,6 +547,9 @@
         if (field.type === 'heading') { return '<h3>' + escapeHtml(field.label) + '</h3>'; }
         if (field.type === 'html') { return '<p>' + escapeHtml(field.content) + '</p>'; }
         if (field.type === 'hidden') { return ''; }
+        if (field.type === 'calendar') {
+          return '<div style="width:calc(' + escapeHtml(field.width) + '% - 16px)"><button type="button">' + escapeHtml(field.label) + '</button><small>' + escapeHtml(field.description) + '</small></div>';
+        }
         var control = field.type === 'textarea' ? '<textarea placeholder="' + escapeHtml(field.placeholder) + '"></textarea>' :
           '<input type="' + (['email', 'tel', 'number', 'date', 'file'].indexOf(field.type) >= 0 ? field.type : 'text') + '" placeholder="' + escapeHtml(field.placeholder) + '">';
         return '<label style="flex:1 1 calc(' + escapeHtml(field.width) + '% - 16px);max-width:calc(' + escapeHtml(field.width) + '% - 8px)"><b>' + escapeHtml(field.label) + (field.required ? ' *' : '') + '</b>' + control + '<small>' + escapeHtml(field.description) + '</small></label>';

@@ -75,7 +75,6 @@ final class Renderer {
 		ob_start();
 		?>
 		<div class="mrnf-shell" style="<?php echo esc_attr( $style ); ?>" dir="<?php echo esc_attr( $direction ); ?>">
-			<?php Calendar::render( $settings['calendarUrl'] ?? '', $settings['calendarLabel'] ?? '' ); ?>
 			<form class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" data-mrnf-form="<?php echo esc_attr( (string) $form['id'] ); ?>" data-ajax="<?php echo $needs_sms || ! empty( $settings['ajax'] ) ? '1' : '0'; ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<input type="hidden" name="action" value="mrnf_submit">
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $form['id'] ); ?>">
@@ -139,7 +138,7 @@ final class Renderer {
 		ob_start();
 		?>
 		<div class="<?php echo esc_attr( $classes ); ?>" style="--mrnf-width:<?php echo esc_attr( $field['width'] ); ?>%" data-mrnf-field="<?php echo esc_attr( $key ); ?>" data-condition="<?php echo esc_attr( $condition ); ?>" data-validation="<?php echo esc_attr( $validation ); ?>"<?php echo $required_without ? ' data-required-without="' . esc_attr( $required_without ) . '"' : ''; ?>>
-			<?php if ( ! in_array( $type, array( 'hidden', 'consent' ), true ) ) : ?>
+			<?php if ( ! in_array( $type, array( 'hidden', 'consent', 'calendar' ), true ) ) : ?>
 				<label class="mrnf-field__label" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $field['label'] ); ?>
 				<?php
 				if ( $required || $required_without ) :
@@ -172,6 +171,10 @@ final class Renderer {
 		$attrs    = $required ? ' required aria-required="true"' : '';
 		$attrs   .= $field['placeholder'] ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : '';
 		$rules    = (array) $field['validation'];
+		if ( 'calendar' === $type ) {
+			Calendar::render( $field['calendarUrl'] ?? '', $field['label'] );
+			return;
+		}
 		if ( 'location' === $type ) {
 			Location_UI::field( $field, $id, $name );
 			return;

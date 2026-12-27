@@ -94,3 +94,42 @@ if ( $errors ) {
 }
 
 echo "Form repository tests passed.\n";
+
+require_once dirname( __DIR__ ) . '/includes/class-calendar.php';
+function wp_generate_password( $size ) { return substr( uniqid(), -$size ); }
+$base = 'https://calendar.google.com/calendar/appointments/schedules/';
+$wpdb->rows[7]['settings'] = json_encode( array( 'calendarUrl' => $base . 'A', 'calendarLabel' => 'First' ) );
+$record = $repository->find( 7 );
+if ( isset( $record['settings']['calendarUrl'] ) || 'First' !== $record['fields'][0]['label'] ) {
+	throw new RuntimeException( 'Legacy calendar was not converted.' );
+}
+$record['fields'] = array(
+	array( 'type' => 'date', 'key' => 'date' ),
+	array( 'type' => 'calendar', 'calendarUrl' => $base . 'B' ),
+	array( 'type' => 'text', 'key' => 'name' ),
+	$record['fields'][0],
+	array( 'type' => 'calendar', 'calendarUrl' => $base . 'C' ),
+);
+$repository->save( $record );
+$wpdb->rows[7] = array_merge( $wpdb->rows[7], $wpdb->updated['row'] );
+$loaded = $repository->find( 7 );
+if ( array_column( $loaded['fields'], 'type' ) !== array( 'date', 'calendar', 'text', 'calendar', 'calendar' )
+	|| array_column( $loaded['fields'], 'calendarUrl' ) !== array( $base . 'B', $base . 'A', $base . 'C' )
+	|| str_contains( $wpdb->rows[7]['settings'], 'calendarUrl' ) ) {
+	throw new RuntimeException( 'Calendar order or independent URLs were lost.' );
+}
+echo "Calendar migration and field ordering passed.\n";
+require_once dirname( __DIR__ ) . '/includes/class-renderer.php';
+function esc_attr( $value ) { return htmlspecialchars( $value ); }
+function esc_html( $value ) { return htmlspecialchars( $value ); }
+function esc_url( $value ) { return $value; }
+function esc_attr_e( $value ) { echo esc_attr( $value ); }
+$renderer = new \MRN\Form\Renderer( $repository );
+$render_field = new ReflectionMethod( $renderer, 'field' );
+foreach ( array( 1 => 'B', 3 => 'A', 4 => 'C' ) as $index => $schedule ) {
+	$html = $render_field->invoke( $renderer, $loaded['fields'][ $index ] );
+	if ( ! str_contains( $html, 'data-calendar="' . $base . $schedule . '?gv=true"' ) || 1 !== substr_count( $html, '<dialog' ) ) {
+		throw new RuntimeException( 'Wrong calendar dialog.' );
+	}
+}
+echo "Independent calendar rendering passed.\n";

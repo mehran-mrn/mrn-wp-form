@@ -256,7 +256,7 @@ final class Validator {
 	 * @return bool
 	 */
 	private function is_input( array $field ): bool {
-		return ! in_array( $field['type'] ?? '', array( 'heading', 'html', 'file' ), true );
+		return ! in_array( $field['type'] ?? '', array( 'heading', 'html', 'calendar', 'file' ), true );
 	}
 
 	/**

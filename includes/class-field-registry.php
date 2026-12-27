@@ -68,6 +68,11 @@ final class Field_Registry {
 				'icon'  => 'calendar-alt',
 				'input' => true,
 			),
+			'calendar' => array(
+				'label' => __( 'Google Calendar', 'mrn-forms' ),
+				'icon'  => 'calendar',
+				'input' => false,
+			),
 			'location' => array(
 				'label' => __( 'Service location', 'mrn-forms' ),
 				'icon'  => 'location',
@@ -148,6 +153,12 @@ final class Field_Registry {
 		$field['selectMode']  = 'select' === $type && in_array( $select_mode, array( 'dialog', 'multiple' ), true ) ? $select_mode : 'native';
 		$field['validation']  = self::sanitize_validation( (array) $field['validation'] );
 		$field['condition']   = self::sanitize_condition( (array) $field['condition'] );
+		if ( 'calendar' === $type ) {
+			$field['calendarUrl'] = trim( (string) ( $input['calendarUrl'] ?? '' ) );
+			$field['required']    = false;
+			$field['validation']  = self::sanitize_validation( array() );
+			$field['default']     = '';
+		}
 		if ( 'location' === $type ) {
 			$field['location'] = Location::normalize( (array) ( $input['location'] ?? array() ) );
 		}

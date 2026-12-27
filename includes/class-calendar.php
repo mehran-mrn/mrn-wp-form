@@ -65,9 +65,9 @@ final class Calendar {
 				<?php echo esc_html( $label ); ?>
 			</a>
 			<dialog aria-label="<?php echo esc_attr( $label ); ?>">
-				<div><strong><?php echo esc_html( $label ); ?></strong>
-					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">Google Calendar â†—</a>
-					<button type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>" autofocus>Ã—</button>
+				<div><span class="mrnf-booking-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg></span><strong><?php echo esc_html( $label ); ?></strong>
+					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">Google Calendar &#8599;</a>
+					<button type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>" autofocus>&times;</button>
 				</div>
 				<iframe title="<?php echo esc_attr( $label ); ?>" referrerpolicy="no-referrer" data-calendar="<?php echo esc_url( $url . '?gv=true' ); ?>"></iframe>
 			</dialog>

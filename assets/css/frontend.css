@@ -509,38 +509,57 @@ html:has(dialog.mrnf-picker[open]) { overflow: hidden; }
   @keyframes mrnf-rise { from { opacity: 0; transform: translateY(var(--mrnf-rise, 12px)); } }
 }
 
-.mrnf-booking > a {
-  display:inline-flex; align-items:center; gap:10px; padding:13px 20px; margin-bottom:18px;
-  color:#fff; background:var(--mrnf-primary); border-radius:var(--mrnf-radius);
-  font:inherit; font-weight:600; text-decoration:none; box-shadow:0 5px 16px #132e441a;
+.mrnf-booking {
+  --booking-ink:var(--mrnf-primary,#175858);
+  --booking-tint:color-mix(in srgb,var(--booking-ink) 8%,white);
 }
-.mrnf-booking > a:hover { filter:brightness(1.12); color:white }
+.mrnf-booking > a {
+  display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
+  padding:15px 18px; border-radius:var(--mrnf-radius,12px); font:inherit; font-weight:600;
+  color:white; background:var(--booking-ink); line-height:1.45; text-decoration:none;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--booking-ink) 15%,transparent);
+  transition:filter .2s,transform .2s;
+}
+.mrnf-booking svg { flex:none }
+.mrnf-booking > a:hover { filter:brightness(1.12); color:white; transform:translateY(-1px) }
 .mrnf-booking dialog {
-  box-sizing:border-box; width:min(820px,94vw); height:min(710px,90vh); height:min(710px,90dvh);
+  box-sizing:border-box; width:min(820px,94vw); height:min(730px,90vh); height:min(730px,90dvh);
   max-width:none; max-height:none; margin:auto; padding:0; border:0; border-radius:24px;
-  background:white; color:#192f39; overflow:hidden; box-shadow:0 22px 90px #07152542;
+  background:white; color:var(--mrnf-text,#192f39); overflow:hidden; box-shadow:0 30px 100px #06182855;
+  font:inherit;
 }
 .mrnf-booking dialog:not([open]) { display:none }
 .mrnf-booking dialog[open] { display:flex; flex-direction:column }
-.mrnf-booking dialog::backdrop { background:#091e30a6; backdrop-filter:blur(5px) }
+.mrnf-booking dialog::backdrop { background:#091e30a6; backdrop-filter:blur(7px) }
 html:has(.mrnf-booking dialog[open]) { overflow:hidden }
 .mrnf-booking dialog > div {
-  display:flex; gap:14px; align-items:center; padding:14px 20px; border-bottom:1px solid #e3eaee;
-  background:linear-gradient(115deg,#f3f8fa,white); font-size:16px; line-height:1.4; overflow-wrap:anywhere;
+  display:flex; align-items:center; gap:14px; padding:18px 22px;
+  background:linear-gradient(115deg,var(--booking-tint),white);
+  border-bottom:1px solid var(--booking-tint); font-size:18px; line-height:1.4; overflow-wrap:anywhere;
 }
-.mrnf-booking dialog a { margin-inline-start:auto; font-size:13px; color:#275874 }
+.mrnf-booking-mark,.mrnf-booking dialog button {
+  display:grid; place-items:center; flex:none; width:42px; height:42px;
+  background:var(--booking-ink); color:white; border-radius:14px;
+}
+.mrnf-booking dialog a { margin-inline-start:auto; font-size:12px; color:var(--booking-ink); text-underline-offset:4px }
 .mrnf-booking dialog button {
-  flex:none; width:40px; height:40px; padding:0; border:0; border-radius:50%;
-  font:26px/1 sans-serif; color:#193844; background:#e9f1f5; cursor:pointer;
+  padding:0; border:0; border-radius:50%; font:26px/1 sans-serif; color:var(--booking-ink);
+  background:var(--booking-tint); cursor:pointer;
 }
-.mrnf-booking dialog button:hover { background:#d6e6ec }
-.mrnf-booking iframe { flex:1; min-height:0; width:100%; border:0; margin:0 }
+.mrnf-booking dialog button:hover { background:var(--booking-ink); color:white }
+.mrnf-booking iframe { flex:1; min-height:0; width:100%; border:0; margin:0; color-scheme:light }
 @media(max-width:640px) {
-  .mrnf-booking dialog { width:100%; margin:auto 0 0; border-radius:22px 22px 0 0; padding-bottom:env(safe-area-inset-bottom) }
+  .mrnf-booking dialog { width:100%; margin:auto 0 0; border-radius:24px 24px 0 0; padding-bottom:env(safe-area-inset-bottom) }
   .mrnf-booking dialog::before { content:""; width:42px; height:4px; background:#c7d4da; border-radius:4px; margin:9px auto 0 }
-  .mrnf-booking dialog > div { background:white; padding:9px 14px; gap:9px; font-size:14px }
+  .mrnf-booking dialog > div { background:white; padding:10px 14px; gap:9px; font-size:15px }
+  .mrnf-booking-mark { display:none }
+  .mrnf-booking dialog a { font-size:11px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .mrnf-booking dialog[open] { animation:mrnf-booking-open .25s ease-out }
+  .mrnf-booking dialog[open] { animation:mrnf-booking-open .27s cubic-bezier(.15,.75,.3,1) }
 }
-@keyframes mrnf-booking-open { from { opacity:0; transform:translateY(45px) } }
+@media(max-width:640px) and (prefers-reduced-motion:no-preference) {
+  .mrnf-booking dialog[open] { animation-name:mrnf-booking-slide }
+}
+@keyframes mrnf-booking-open { from { opacity:0; transform:translateY(14px) scale(.98) } }
+@keyframes mrnf-booking-slide { from { transform:translateY(100%) } }
