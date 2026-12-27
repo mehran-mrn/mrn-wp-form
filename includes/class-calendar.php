@@ -1,0 +1,77 @@
+<?php
+/**
+ * Google appointment schedules.
+ *
+ * @package MRN_Form
+ */
+
+namespace MRN\Form;
+
+defined( 'ABSPATH' ) || exit;
+
+/** Optional appointment picker. */
+final class Calendar {
+	/**
+	 * Validate the public schedule and normalize the embed path.
+	 *
+	 * @param string $url Public schedule.
+	 * @return string
+	 */
+	public static function canonical( string $url ): string {
+		if ( ! preg_match( '~^https://calendar\.google\.com/(?:calendar/)?(?:u/\d+/)?appointments/schedules/([A-Za-z0-9_-]+)/?(?:\?[^#\s]*)?$~D', $url, $parts ) ) {
+			return '';
+		}
+		return 'https://calendar.google.com/calendar/appointments/schedules/' . $parts[1];
+	}
+
+	/**
+	 * Resolve short links only on explicit form save.
+	 *
+	 * @param string $url Public schedule.
+	 * @return string
+	 */
+	public static function resolve( string $url ): string {
+		if ( preg_match( '~^https://calendar\.app\.google/([A-Za-z0-9_-]+)/?(?:\?[^#\s]*)?$~D', $url, $parts ) ) {
+			$response = wp_safe_remote_get(
+				'https://calendar.app.google/' . $parts[1],
+				array(
+					'redirection'         => 0,
+					'timeout'             => 8,
+					'limit_response_size' => 4096,
+				)
+			);
+			$url      = (string) wp_remote_retrieve_header( $response, 'location' );
+		}
+		return self::canonical( $url );
+	}
+
+	/**
+	 * Print an independent booking action.
+	 *
+	 * @param string $url Public schedule.
+	 * @param string $label Button label.
+	 * @return void
+	 */
+	public static function render( string $url, string $label ): void {
+		$url = self::canonical( $url );
+		if ( ! $url ) {
+			return;
+		}
+		$label = $label ? $label : __( 'Choose a time', 'mrn-forms' );
+		?>
+		<div class="mrnf-booking">
+			<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
+				<?php echo esc_html( $label ); ?>
+			</a>
+			<dialog aria-label="<?php echo esc_attr( $label ); ?>">
+				<div><strong><?php echo esc_html( $label ); ?></strong>
+					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">Google Calendar â†—</a>
+					<button type="button" aria-label="<?php esc_attr_e( 'Close', 'mrn-forms' ); ?>" autofocus>Ã—</button>
+				</div>
+				<iframe title="<?php echo esc_attr( $label ); ?>" referrerpolicy="no-referrer" data-calendar="<?php echo esc_url( $url . '?gv=true' ); ?>"></iframe>
+			</dialog>
+		</div>
+		<?php
+	}
+}

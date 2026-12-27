@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.12.1
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -144,6 +144,10 @@ Data is retained by default. Enable the delete-data setting before uninstalling 
 
 PHP, JavaScript, and CSS sources are included in the plugin. No build step is required. The development repository is linked above. Code and artwork are distributed under GPLv2 or later.
 
+== Optional Google Calendar booking ==
+
+Paste a public appointment schedule URL in form settings. Saving a short link sends that link to Google to obtain the schedule address. Opening the calendar loads Google Calendar in the visitor's browser. Google handles bookings separately from form submissions. MRN Forms does not read appointments or send form fields to Google. [Terms](https://policies.google.com/terms) and [Privacy](https://policies.google.com/privacy).
+
 == Screenshots ==
 
 1. Visual form builder with live preview and configurable fields.
@@ -163,6 +167,9 @@ Each site administrator can register a scoped Dropbox App Folder app, allow publ
 In automatic mode the site sends a random reference, destination folder, year and optional deadline to Dropbox on submission. Dropbox receives uploaded documents directly. The integration does not send responses or email addresses to the Dropbox API. Do not collect the same documents through a regular file field. Anyone with the emailed link can submit files until the request closes. Deadlines require a compatible plan. Zero means no deadline. Closing requests and deleting documents are separate actions in Dropbox, including after disconnect or uninstall. Review mail logging and update your privacy notice before use. [Terms](https://www.dropbox.com/terms) and [Privacy](https://www.dropbox.com/privacy).
 
 == Changelog ==
+
+= 1.13.0 =
+* Add a Google Calendar appointment schedule to individual forms with a desktop dialog and mobile bottom sheet.
 
 = 1.12.1 =
 * Show address suggestions while typing, support site-specific address directories and simplify map controls on mobile.

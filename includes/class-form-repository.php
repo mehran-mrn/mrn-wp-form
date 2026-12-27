@@ -91,6 +91,13 @@ final class Form_Repository {
 			return new \WP_Error( 'mrnf_title_required', __( 'The form title is required.', 'mrn-forms' ) );
 		}
 		$fields   = Field_Registry::normalize_many( (array) ( $data['fields'] ?? array() ) );
+		$calendar = trim( (string) ( $data['settings']['calendarUrl'] ?? '' ) );
+		if ( '' !== $calendar ) {
+			$data['settings']['calendarUrl'] = Calendar::resolve( $calendar );
+			if ( ! $data['settings']['calendarUrl'] ) {
+				return new \WP_Error( 'mrnf_calendar_url', __( 'Use a public Google Calendar appointment schedule URL. If the short link fails, paste the full booking page URL.', 'mrn-forms' ) );
+			}
+		}
 		$settings = $this->sanitize_form_settings( (array) ( $data['settings'] ?? array() ) );
 		if ( $settings['dropboxEnabled'] ) {
 			$email = array_column( $fields, null, 'key' )[ $settings['dropboxEmail'] ] ?? array();
@@ -204,6 +211,8 @@ final class Form_Repository {
 	 */
 	public static function default_settings(): array {
 		return array(
+			'calendarUrl'        => '',
+			'calendarLabel'      => '',
 			'submitLabel'        => __( 'Submit form', 'mrn-forms' ),
 			'successMessage'     => __( 'Thank you! Your information was received successfully.', 'mrn-forms' ),
 			'errorMessage'       => __( 'Please correct the highlighted errors.', 'mrn-forms' ),
@@ -289,6 +298,8 @@ final class Form_Repository {
 		$anar_mode = in_array( $data['anarMode'], array( 'sms', 'registration' ), true ) ? $data['anarMode'] : 'off';
 		$folder    = trim( preg_replace( '/[^\p{L}\p{N} _-]/u', '', sanitize_text_field( $data['dropboxFolder'] ) ) );
 		return array(
+			'calendarUrl'        => sanitize_text_field( $data['calendarUrl'] ),
+			'calendarLabel'      => sanitize_text_field( $data['calendarLabel'] ),
 			'submitLabel'        => sanitize_text_field( $data['submitLabel'] ),
 			'successMessage'     => sanitize_text_field( $data['successMessage'] ),
 			'errorMessage'       => sanitize_text_field( $data['errorMessage'] ),

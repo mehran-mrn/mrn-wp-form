@@ -75,6 +75,7 @@ final class Renderer {
 		ob_start();
 		?>
 		<div class="mrnf-shell" style="<?php echo esc_attr( $style ); ?>" dir="<?php echo esc_attr( $direction ); ?>">
+			<?php Calendar::render( $settings['calendarUrl'] ?? '', $settings['calendarLabel'] ?? '' ); ?>
 			<form class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" data-mrnf-form="<?php echo esc_attr( (string) $form['id'] ); ?>" data-ajax="<?php echo $needs_sms || ! empty( $settings['ajax'] ) ? '1' : '0'; ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<input type="hidden" name="action" value="mrnf_submit">
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $form['id'] ); ?>">

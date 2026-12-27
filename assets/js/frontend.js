@@ -513,3 +513,24 @@
     });
   });
 }());
+
+document.addEventListener('click', function (event) {
+  const trigger = event.target.closest('.mrnf-booking > a');
+  if (!trigger || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const panel = trigger.nextElementSibling;
+  if (!panel.showModal) return;
+  event.preventDefault();
+  const frame = panel.querySelector('iframe');
+  panel.querySelector('button').onclick = () => panel.close();
+  panel.onclick = function (e) {
+    if (e.target !== panel) return;
+    const rect = panel.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) panel.close();
+  };
+  panel.onclose = function () {
+    frame.removeAttribute('src');
+    trigger.focus({ preventScroll: true });
+  };
+  panel.showModal();
+  frame.src = frame.dataset.calendar;
+});
