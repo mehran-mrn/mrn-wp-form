@@ -61,11 +61,13 @@ final class Location_UI {
 		<div class="mrnf-location" data-mrnf-location="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" data-location-value>
 			<div class="mrnf-location__row">
-				<input type="text" id="<?php echo esc_attr( $id ); ?>" data-location-address maxlength="220" autocomplete="off" placeholder="<?php echo esc_attr( $field['placeholder'] ? $field['placeholder'] : __( 'Street address and city', 'mrn-forms' ) ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>-error">
+				<div class="mrnf-location__lookup">
+					<input type="text" id="<?php echo esc_attr( $id ); ?>" data-location-address maxlength="220" autocomplete="off" placeholder="<?php echo esc_attr( $field['placeholder'] ? $field['placeholder'] : __( 'Street address and city', 'mrn-forms' ) ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>-error">
+					<div data-location-results hidden></div>
+				</div>
 				<button type="button" class="mrnf-location__button" data-location-search><?php esc_html_e( 'Find address', 'mrn-forms' ); ?></button>
 				<button type="button" class="mrnf-location__button" data-location-open><?php esc_html_e( 'Choose on map', 'mrn-forms' ); ?></button>
 			</div>
-			<div data-location-results hidden></div>
 			<div data-location-map-panel hidden>
 				<p><?php esc_html_e( 'Place the pin where the vehicle can stop. Shaded green areas are served, and gray areas are excluded.', 'mrn-forms' ); ?></p>
 				<div class="mrnf-location__map" data-location-map></div>
@@ -78,7 +80,7 @@ final class Location_UI {
 			<p data-location-status class="mrnf-location__status" role="status"></p>
 			<div class="mrnf-location__row">
 				<button type="button" class="mrnf-location__button" data-location-confirm hidden><?php esc_html_e( 'Confirm pickup location', 'mrn-forms' ); ?></button>
-				<button type="button" class="mrnf-location__button" data-location-clear hidden><?php esc_html_e( 'Clear pickup location', 'mrn-forms' ); ?></button>
+				<button type="button" class="mrnf-location__button" data-location-clear hidden aria-label="<?php esc_attr_e( 'Clear pickup location', 'mrn-forms' ); ?>"><?php esc_html_e( 'Clear', 'mrn-forms' ); ?></button>
 			</div>
 			<noscript><p><?php esc_html_e( 'Enable JavaScript to choose a pickup location.', 'mrn-forms' ); ?></p></noscript>
 		</div>

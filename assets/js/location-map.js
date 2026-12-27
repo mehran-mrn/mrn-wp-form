@@ -87,8 +87,12 @@
   }
 
   async function search(view, address, country) {
+    if (typeof window.mrnfAddressSearch === 'function') {
+      return window.mrnfAddressSearch(address, country, view.bounds);
+    }
     const geocoder = new view.maps.Geocoder();
-    const request = { address };
+    const reversed = address.match(/^([^0-9,]+?)\s+(\d+[a-z]?)$/i);
+    const request = { address: reversed ? reversed[2] + ' ' + reversed[1] : address };
     if (country) request.componentRestrictions = { country };
     if (!view.bounds.isEmpty()) request.bounds = view.bounds;
     const response = await geocoder.geocode(request);

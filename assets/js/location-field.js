@@ -19,6 +19,14 @@
     let accepted = false;
     let checkVersion = 0;
     let searchVersion = 0;
+    let timer;
+
+    function dismiss() {
+      clearTimeout(timer);
+      ++searchVersion;
+      results.hidden = true;
+      results.replaceChildren();
+    }
 
     function setValue(next) {
       value.value = next;
@@ -36,7 +44,7 @@
 
     function clear() {
       ++checkVersion;
-      ++searchVersion;
+      dismiss();
       candidate = undefined;
       accepted = false;
       setValue('');
@@ -45,12 +53,13 @@
       meeting.value = '';
       confirmButton.hidden = true;
       clearButton.hidden = true;
-      results.hidden = true;
+      get('center').hidden = false;
       status.textContent = '';
     }
 
     function openMap() {
       get('map-panel').hidden = false;
+      get('open').hidden = true;
       if (view) return Promise.resolve(view);
       if (opening) return opening;
       opening = mrnfLocationMap.create(get('map'), config).then(result => {
@@ -62,6 +71,7 @@
         return view;
       }).catch(() => {
         get('map-panel').hidden = true;
+        get('open').hidden = false;
         status.textContent = mrnfLocation.mapError;
         return null;
       }).finally(() => { opening = undefined; });
@@ -76,6 +86,7 @@
       confirmButton.disabled = true;
       confirmButton.hidden = false;
       clearButton.hidden = false;
+      get('center').hidden = true;
       status.textContent = mrnfLocation.checking;
       try {
         const key = root.closest('[data-mrnf-field]').dataset.mrnfField;
@@ -103,8 +114,8 @@
     }
 
     function choosePin(point, label = '') {
-      ++searchVersion;
-      results.hidden = true;
+      dismiss();
+      address.value = label;
       meeting.value = '';
       marker?.setMap(null);
       marker = mrnfLocationMap.pin(view, point);
@@ -113,7 +124,7 @@
       check();
     }
 
-    async function search() {
+    async function search(manual = false) {
       const query = address.value.trim();
       if (!query) { address.focus(); return; }
       clear();
@@ -136,11 +147,11 @@
             const point = match.geometry.location.toJSON();
             map.map.setCenter(point);
             map.map.setZoom(17);
-            choosePin(point, query);
+            choosePin(point, match.formatted_address);
           });
           results.append(button);
         });
-        results.querySelector('button')?.focus();
+        if (manual) results.querySelector('button')?.focus();
       } catch {
         if (version === searchVersion) status.textContent = mrnfLocation.noAddress;
       }
@@ -151,19 +162,37 @@
     get('center').addEventListener('click', () => {
       if (view) choosePin(view.map.getCenter().toJSON());
     });
-    get('search').addEventListener('click', search);
-    address.addEventListener('input', clear);
+    get('search').addEventListener('click', () => search(true));
+    address.addEventListener('input', () => {
+      clear();
+      if (address.value.trim().length >= 3) timer = setTimeout(search, 400);
+    });
+    root.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && (!results.hidden || event.target === address)) {
+        dismiss();
+        status.textContent = '';
+        address.focus();
+      }
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key) || results.hidden) return;
+      if (event.target !== address && !results.contains(event.target)) return;
+      event.preventDefault();
+      const items = [address, ...results.querySelectorAll('button')];
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
+    });
     address.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
         event.stopPropagation();
-        search();
+        if (results.hidden) search(true);
+        else results.querySelector('button')?.click();
       }
     });
     meeting.addEventListener('change', () => {
       const id = meeting.value;
       clear();
       if (!id) return;
+      address.value = '';
       meeting.value = id;
       candidate = { mode: 'meeting', id };
       const selected = config.meetings.find(item => item.id === id);
@@ -181,7 +210,7 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       if (accepted) status.textContent = mrnfLocation.accepted;
-      (confirmButton.hidden ? (get('meetings').hidden ? get('open') : meeting) : confirmButton).focus();
+      (confirmButton.hidden ? (get('meetings').hidden ? address : meeting) : confirmButton).focus();
     }, true);
   });
 }());

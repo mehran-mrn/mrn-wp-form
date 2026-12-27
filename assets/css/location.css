@@ -124,3 +124,68 @@ dialog.mrnf-coverage-map .mrnf-location__status {
 		border-radius: 0;
 	}
 }
+
+.mrnf-location__lookup {
+	flex: 1 1 16rem;
+	min-width: 0;
+}
+
+.mrnf-location__lookup input {
+	width: 100%;
+}
+
+.mrnf-location .mrnf-location__row {
+	align-items: flex-start;
+}
+
+.mrnf-location [data-location-results]:not([hidden]) {
+	gap: 0;
+	border: 1px solid #d5dadf;
+	border-radius: .6rem;
+	overflow: auto;
+	max-height: 15rem;
+	margin-top: .25rem;
+}
+
+.mrnf-location [data-location-results] button {
+	background: white;
+	color: #182534;
+	text-align: start;
+	border: 0;
+	border-radius: 0;
+	border-bottom: 1px solid #e6eaed;
+	padding: .7rem;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.mrnf-location [data-location-results] button:is(:hover, :focus) {
+	background: #eef4fa;
+	text-decoration: underline;
+}
+
+.mrnf-location .mrnf-location__button {
+	min-height: 44px;
+	font: inherit;
+	cursor: pointer;
+}
+
+.mrnf-location [data-location-confirm] {
+	background: var(--mrnf-primary, #0b5e62);
+	color: white;
+	flex: 1;
+}
+
+.mrnf-location [data-location-clear],
+.mrnf-location [data-location-center] {
+	border: 0;
+	background: transparent;
+	text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+	.mrnf-location__lookup { flex-basis: 100%; }
+	.mrnf-location .mrnf-location__button { font-size: .9rem; }
+	.mrnf-location [data-location-open],
+	.mrnf-location [data-location-search] { flex: 1; }
+}
