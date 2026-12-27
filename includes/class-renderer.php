@@ -172,7 +172,7 @@ final class Renderer {
 		$attrs   .= $field['placeholder'] ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : '';
 		$rules    = (array) $field['validation'];
 		if ( 'calendar' === $type ) {
-			Calendar::render( $field['calendarUrl'] ?? '', $field['label'] );
+			Calendar::render( $field['calendarUrl'] ?? '', $field['label'], $field['calendarStyle'] ?? 'outline', $field['calendarColor'] ?? '' );
 			return;
 		}
 		if ( 'location' === $type ) {

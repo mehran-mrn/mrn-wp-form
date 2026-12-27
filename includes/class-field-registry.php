@@ -154,10 +154,13 @@ final class Field_Registry {
 		$field['validation']  = self::sanitize_validation( (array) $field['validation'] );
 		$field['condition']   = self::sanitize_condition( (array) $field['condition'] );
 		if ( 'calendar' === $type ) {
-			$field['calendarUrl'] = trim( (string) ( $input['calendarUrl'] ?? '' ) );
-			$field['required']    = false;
-			$field['validation']  = self::sanitize_validation( array() );
-			$field['default']     = '';
+			$style                  = $input['calendarStyle'] ?? 'outline';
+			$field['calendarStyle'] = in_array( $style, Calendar::STYLES, true ) ? $style : 'outline';
+			$field['calendarColor'] = sanitize_hex_color( (string) ( $input['calendarColor'] ?? '' ) ) ?? '';
+			$field['calendarUrl']   = trim( (string) ( $input['calendarUrl'] ?? '' ) );
+			$field['required']      = false;
+			$field['validation']    = self::sanitize_validation( array() );
+			$field['default']       = '';
 		}
 		if ( 'location' === $type ) {
 			$field['location'] = Location::normalize( (array) ( $input['location'] ?? array() ) );

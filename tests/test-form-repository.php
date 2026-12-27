@@ -133,3 +133,26 @@ foreach ( array( 1 => 'B', 3 => 'A', 4 => 'C' ) as $index => $schedule ) {
 	}
 }
 echo "Independent calendar rendering passed.\n";
+
+foreach ( array( 'outline', 'filled', 'soft', 'link', 'invalid' ) as $variant ) {
+	$valid = 'invalid' !== $variant;
+	$field = \MRN\Form\Field_Registry::normalize(
+		'calendar',
+		array(
+			'calendarUrl'   => $base . 'X',
+			'calendarStyle' => $variant,
+			'calendarColor' => $valid ? '#153156' : 'red;display:none',
+		)
+	);
+	$html = $render_field->invoke( $renderer, $field );
+	if ( ! str_contains( $html, 'data-button-style="' . ( $valid ? $variant : 'outline' ) . '"' )
+		|| $valid !== str_contains( $html, '--booking-color:#153156' )
+		|| str_contains( $html, 'display:none' ) ) {
+		throw new RuntimeException( 'Unsafe or incorrect calendar style.' );
+	}
+}
+$legacy_html = $render_field->invoke( $renderer, array_diff_key( $loaded['fields'][1], array_flip( array( 'calendarStyle', 'calendarColor' ) ) ) );
+if ( ! str_contains( $legacy_html, 'data-button-style="outline"' ) || str_contains( $legacy_html, '--booking-color:' ) ) {
+	throw new RuntimeException( 'Existing calendar should inherit the form color and use outline.' );
+}
+echo "Calendar variants, colors and defaults passed.\n";

@@ -144,9 +144,21 @@
     return fields.find(function (field) { return field.id === selectedId; });
   }
 
+  function calendarPreview(field) {
+    var ink = [field.calendarColor, settings.primaryColor, '#175858'].find(function (color) {
+      return /^#[a-f0-9]{6}$/i.test(color || '');
+    });
+    var style = field.calendarStyle || 'outline';
+    var bg = style === 'filled' ? ink : style === 'soft' ? ink + '18' : 'transparent';
+    var css = 'display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:12px;border-radius:' +
+      Number(settings.borderRadius) + 'px;background:' + bg + ';color:' + (style === 'filled' ? 'white' : ink) +
+      ';border:1px solid ' + (style === 'outline' ? ink : 'transparent') + (style === 'link' ? ';text-decoration:underline' : '');
+    return '<div style="' + css + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>' + escapeHtml(field.label) + '</div>';
+  }
+
   function fieldControl(field) {
     if (field.type === 'calendar') {
-      return '<div class="mrnf-canvas-control"><span class="dashicons dashicons-calendar"></span> ' + escapeHtml(field.calendarUrl ? 'Google Calendar' : i18n.calendarUrl) + '</div>';
+      return calendarPreview(field);
     }
     if (field.type === 'heading') {
       return '<div class="mrnf-canvas-control">' + escapeHtml(field.content || i18n.newSection) + '</div>';
@@ -317,6 +329,14 @@
     html += input(i18n.uniqueKey, 'key', field.key, 'text', null, format(i18n.helpMergeTag, field.key));
     if (field.type === 'calendar') {
       html += input(i18n.calendarUrl, 'calendarUrl', field.calendarUrl || '', 'text', null, i18n.calendarHelp);
+      html += input(i18n.calendarStyle, 'calendarStyle', field.calendarStyle || 'outline', 'select', [
+        { value: 'outline', label: i18n.calendarOutline }, { value: 'filled', label: i18n.calendarFilled },
+        { value: 'soft', label: i18n.calendarSoft }, { value: 'link', label: i18n.calendarLink }
+      ]);
+      html += toggle(i18n.calendarCustom, 'calendarCustom', !!field.calendarColor);
+      if (field.calendarColor) {
+        html += input(i18n.calendarColor, 'calendarColor', field.calendarColor, 'color');
+      }
       html += input(i18n.description, 'description', field.description);
     } else if (field.type === 'html' || field.type === 'heading') {
       html += input(i18n.content, 'content', field.content, 'textarea');
@@ -407,7 +427,11 @@
 	          value = slugify(value);
 	          control.value = value;
 	        }
-	        setNested(field, control.dataset.fieldProp, value);
+	        if (control.dataset.fieldProp === 'calendarCustom') {
+            field.calendarColor = value ? settings.primaryColor || '#175858' : '';
+          } else {
+            setNested(field, control.dataset.fieldProp, value);
+          }
 	        if (previousKey && previousKey !== value) {
 	          fields.forEach(function (candidate) {
 	            if (candidate.validation && candidate.validation.requiredWithout === previousKey) {
@@ -419,7 +443,7 @@
 	          });
 	        }
         sync();
-        if (control.dataset.fieldProp === 'condition.enabled') {
+        if (control.dataset.fieldProp === 'condition.enabled' || control.dataset.fieldProp === 'calendarCustom') {
           renderInspector();
         }
         renderCanvas();
@@ -548,7 +572,7 @@
         if (field.type === 'html') { return '<p>' + escapeHtml(field.content) + '</p>'; }
         if (field.type === 'hidden') { return ''; }
         if (field.type === 'calendar') {
-          return '<div style="width:calc(' + escapeHtml(field.width) + '% - 16px)"><button type="button">' + escapeHtml(field.label) + '</button><small>' + escapeHtml(field.description) + '</small></div>';
+          return '<div style="width:calc(' + escapeHtml(field.width) + '% - 16px)">' + calendarPreview(field) + '<small>' + escapeHtml(field.description) + '</small></div>';
         }
         var control = field.type === 'textarea' ? '<textarea placeholder="' + escapeHtml(field.placeholder) + '"></textarea>' :
           '<input type="' + (['email', 'tel', 'number', 'date', 'file'].indexOf(field.type) >= 0 ? field.type : 'text') + '" placeholder="' + escapeHtml(field.placeholder) + '">';

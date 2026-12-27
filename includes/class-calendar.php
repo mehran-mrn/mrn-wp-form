@@ -45,21 +45,28 @@ final class Calendar {
 		return self::canonical( $url );
 	}
 
+	/** Supported calendar button variants. */
+	public const STYLES = array( 'outline', 'filled', 'soft', 'link' );
+
 	/**
 	 * Print an independent booking action.
 	 *
 	 * @param string $url Public schedule.
 	 * @param string $label Button label.
+	 * @param string $style Button variant.
+	 * @param string $color Optional button color.
 	 * @return void
 	 */
-	public static function render( string $url, string $label ): void {
+	public static function render( string $url, string $label, string $style = 'outline', string $color = '' ): void {
 		$url = self::canonical( $url );
 		if ( ! $url ) {
 			return;
 		}
+		$style = in_array( $style, self::STYLES, true ) ? $style : 'outline';
+		$color = sanitize_hex_color( $color );
 		$label = $label ? $label : __( 'Choose a time', 'mrn-forms' );
 		?>
-		<div class="mrnf-booking">
+		<div class="mrnf-booking" data-button-style="<?php echo esc_attr( $style ); ?>" style="<?php echo esc_attr( $color ? '--booking-color:' . $color : '' ); ?>">
 			<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
 				<?php echo esc_html( $label ); ?>
