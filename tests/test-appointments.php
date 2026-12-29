@@ -57,6 +57,7 @@ $time=array_key_first(Appointments::available($profile));
 $record=Appointments::validate([$field],['booking'=>$time],$values,new Validator());
 check_booking($record && empty($values['errors']));
 ob_start();Appointments::render($field,'example');$html=ob_get_clean();
+check_booking(str_contains($html,'data-schedule-zone="' . $profile['zone'] . '"'));
 check_booking(str_contains($html,'mrnf[booking]') && !str_contains($html,'private'));
 check_booking(!Appointments::commit(0,$record));
 $busy=null;
@@ -72,3 +73,11 @@ check_booking(Appointments::commit(1,$move,'PATCH') && $events[1]['headers']['If
 check_booking(Appointments::commit(1,$wpdb->row,'DELETE') && $wpdb->row['status']==='cancelled');
 check_booking(str_contains(Appointment_Admin::guide(),'Booking pages') && str_contains(Appointment_Admin::guide(),'Calendar API'));
 echo "Appointment tests passed.\n";
+$custom = array_replace($profile,[
+ 'days'=>range(1,6),'horizon'=>7,'start'=>'15:00','end'=>'20:30',
+ 'windows'=>[1=>[['15:00','15:30'],['16:00','18:00'],['20:00','20:30']],3=>[['15:00','17:00']],6=>[['12:00','17:00']]],
+]);
+$weekly=Appointments::slots($custom,strtotime('2027-01-11 08:00 UTC'),[]);
+check_booking(count($weekly)===106 && !isset($weekly[strtotime('2027-01-11 20:30 UTC')]) && isset($weekly[strtotime('2027-01-12 01:15 UTC')]));
+check_booking(!isset($weekly[strtotime('2027-01-13 22:00 UTC')]) && isset($weekly[strtotime('2027-01-16 17:00 UTC')]));
+echo "Weekly hours passed.\n";

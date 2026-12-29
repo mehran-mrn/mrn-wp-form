@@ -1,0 +1,66 @@
+.mrnf-agenda{container-type:inline-size;max-width:1220px;margin:auto;line-height:1.55}
+.mrnf-agenda [hidden],.mrnf-period:only-child [data-remove]{display:none!important}
+.mrnf-schedule-bar,.mrnf-week-day,.mrnf-period,.mrnf-agenda [data-tools],.mrnf-agenda .mrnf-mini-switch{display:flex;align-items:center;gap:12px}
+.mrnf-schedule-bar{margin-bottom:20px;flex-wrap:wrap}
+.mrnf-schedule-bar h2{color:var(--mrnf-ink);font-size:1.2rem;margin:0;margin-inline-end:auto}
+.mrnf-schedule-bar select{max-width:100%;border:1px solid var(--mrnf-line);border-radius:8px;min-height:40px;padding-inline-start:12px}
+.mrnf-schedule-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:18px;align-items:start}
+.mrnf-week-day{min-height:68px;border-bottom:1px solid #eeece6;padding:10px 0;gap:10px}
+.mrnf-week-day:last-of-type{border:none}
+.mrnf-agenda .mrnf-mini-switch{align-self:flex-start;margin-top:10px}
+.mrnf-agenda .mrnf-mini-switch{flex:none;min-width:135px;cursor:pointer;position:relative;font-size:13px;gap:9px}
+.mrnf-agenda .mrnf-mini-switch input{position:absolute;opacity:0;width:38px;height:24px;cursor:pointer;z-index:1}
+.mrnf-agenda input:focus-visible+i,.mrnf-agenda button:focus-visible{outline:2px solid var(--mrnf-gold);outline-offset:3px}
+.mrnf-agenda [data-periods]{display:grid;gap:10px;flex:auto}
+.mrnf-period{gap:10px}
+.mrnf-period label{display:flex;align-items:center;gap:7px;color:#526666;font-size:12px}
+.mrnf-agenda input[type=time]{width:118px;height:39px;background:#fcfbf8;color:var(--mrnf-ink);font:500 13px system-ui;border:1px solid var(--mrnf-line);border-radius:8px;padding:4px 7px}
+.mrnf-agenda [data-tools]{gap:3px;margin-inline-start:auto;align-self:flex-start;margin-top:4px}
+.mrnf-agenda .mrnf-tool{display:grid;place-items:center;cursor:pointer;background:transparent;color:var(--mrnf-teal-2);border:0;border-radius:8px;width:34px;height:34px;padding:0}
+.mrnf-agenda .mrnf-tool:hover,.mrnf-agenda [data-add]{background:#e8f3f0}
+.mrnf-agenda [data-add]:disabled{opacity:.35;cursor:default}
+.mrnf-agenda [data-remove]{color:#986354}
+.mrnf-agenda [data-remove]:hover{background:#fff0ed}
+.mrnf-tool .dashicons{font-size:17px;width:17px;height:17px}
+.mrnf-agenda [data-closed]{color:var(--mrnf-muted);font-size:13px}
+.mrnf-agenda .mrnf-input:last-child{margin-bottom:0}
+.mrnf-agenda .mrnf-input span,.mrnf-agenda .mrnf-panel__head p{font-size:12px}
+.mrnf-agenda select,.mrnf-agenda input{font-size:13px;max-width:100%;min-width:0}
+.mrnf-schedule-side,.mrnf-schedule-side *{min-width:0;overflow-wrap:anywhere}
+.mrnf-agenda summary{cursor:pointer;color:var(--mrnf-teal);font-size:14px;font-weight:650}
+.mrnf-agenda details[open]>summary{margin-bottom:16px}
+.mrnf-agenda .mrnf-toggle,.mrnf-agenda [data-clip]{margin-block:10px}
+.mrnf-state{display:inline-block;font-size:11px;padding:3px 8px;background:#faf0d9;color:#795411;border-radius:14px;margin-inline-start:6px}
+.mrnf-state.is-ready,.mrnf-saved{background:#e1f3ea;color:#165d48}
+.mrnf-saved,[data-week-error]{padding:12px;border-radius:10px}
+.mrnf-agenda [aria-invalid],.mrnf-agenda [data-week-error]{border:1px solid #ad4934;background:#fff2ef;color:#902c19}
+.mrnf-agenda dialog{border:1px solid var(--mrnf-line);padding:24px;color:var(--mrnf-ink);border-radius:16px;max-width:min(400px,94%);box-shadow:0 12px 40px #13353529}
+.mrnf-agenda dialog::backdrop{background:#06262966}
+.mrnf-agenda dialog h2{margin-top:0}
+.mrnf-agenda [data-targets]{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-block:12px 24px}
+.mrnf-agenda .mrnf-settings__save{padding-block:8px;position:static}
+@container(max-width:950px){
+ .mrnf-schedule-grid{grid-template-columns:1fr;gap:0}
+ .mrnf-week{order:1}
+ .mrnf-schedule-side{display:contents}
+ .mrnf-schedule-side>details{order:2}
+ .mrnf-schedule-side>section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .mrnf-schedule-side .mrnf-panel__head{grid-column:1/-1;margin-bottom:0}
+ .mrnf-schedule-side .mrnf-input{margin:0}
+}
+@container(max-width:610px){
+ .mrnf-schedule-side>section{display:block}
+ .mrnf-schedule-side .mrnf-input{margin-top:10px}
+ .mrnf-week-day{display:grid;grid-template-columns:1fr auto;gap:9px;min-height:60px}
+ .mrnf-agenda [data-periods]{grid-column:1/-1;grid-row:2}
+ .mrnf-period{gap:6px}
+ .mrnf-period label{display:grid;gap:2px;flex:1;min-width:0}
+ .mrnf-agenda input[type=time]{width:100%;padding:2px;font-size:12px}
+ .mrnf-agenda [data-remove]{align-self:end}
+ .mrnf-agenda .mrnf-panel{padding:14px}
+ .mrnf-schedule-bar h2{width:100%}
+ .mrnf-agenda .mrnf-settings__save button{width:100%}
+ .mrnf-agenda .mrnf-tool{width:38px;height:38px}
+ .mrnf-schedule-bar select{flex:auto}
+ .mrnf-agenda [data-tools]{margin-top:0}
+}

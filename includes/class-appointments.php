@@ -35,18 +35,21 @@ final class Appointments {
 			if ( ! in_array( (int) $day->format( 'N' ), $profile['days'], true ) || in_array( $day->format( 'Y-m-d' ), $profile['exceptions'], true ) ) {
 				continue;
 			}
-			$start = $day->setTime( ...array_map( 'intval', explode( ':', $profile['start'] ) ) )->getTimestamp();
-			$end   = $day->setTime( ...array_map( 'intval', explode( ':', $profile['end'] ) ) )->getTimestamp();
-			for ( $time = $start;$time + $duration <= $end;$time += $duration + $gap ) {
-				if ( $time < $now + 60 * $profile['notice'] ) {
-					continue;
-				}
-				foreach ( $ranges as $range ) {
-					if ( $range[0] < $time + $duration + $gap && $range[1] > $time - $gap ) {
-						continue 2;
+			$windows = $profile['windows'][ (int) $day->format( 'N' ) ] ?? array( array( $profile['start'], $profile['end'] ) );
+			foreach ( $windows as $window ) {
+				$start = $day->setTime( ...array_map( 'intval', explode( ':', $window[0] ) ) )->getTimestamp();
+				$end   = $day->setTime( ...array_map( 'intval', explode( ':', $window[1] ) ) )->getTimestamp();
+				for ( $time = $start;$time + $duration <= $end;$time += $duration + $gap ) {
+					if ( $time < $now + 60 * $profile['notice'] ) {
+						continue;
 					}
+					foreach ( $ranges as $range ) {
+						if ( $range[0] < $time + $duration + $gap && $range[1] > $time - $gap ) {
+							continue 2;
+						}
+					}
+					$out[ $time ] = wp_date( 'D, M j · g:i A T', $time, $zone );
 				}
-				$out[ $time ] = wp_date( 'D, M j · g:i A T', $time, $zone );
 			}
 		}
 		return $out;
@@ -85,7 +88,7 @@ final class Appointments {
 			return;
 		}
 		echo '<label class="mrnf-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $field['label'] . ' · ' . $profile['zone'] ) . '</label>';
-		echo '<select id="' . esc_attr( $id ) . '" name="mrnf[' . esc_attr( $field['key'] ) . ']" ' . ( ! empty( $field['required'] ) ? 'required' : '' ) . '><option value="">' . esc_html( ! empty( $field['required'] ) ? __( 'Choose a time', 'mrn-forms' ) : __( 'Contact me to arrange a time', 'mrn-forms' ) ) . '</option>';
+		echo '<select data-schedule-zone="' . esc_attr( $profile['zone'] ) . '" id="' . esc_attr( $id ) . '" name="mrnf[' . esc_attr( $field['key'] ) . ']" ' . ( ! empty( $field['required'] ) ? 'required' : '' ) . '><option value="">' . esc_html( ! empty( $field['required'] ) ? __( 'Choose a time', 'mrn-forms' ) : __( 'Contact me to arrange a time', 'mrn-forms' ) ) . '</option>';
 		foreach ( $slots as $time => $label ) {
 			echo '<option value="' . esc_attr( (string) $time ) . '">' . esc_html( $label ) . '</option>';
 		}

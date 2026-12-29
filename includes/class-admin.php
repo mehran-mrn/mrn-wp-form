@@ -55,7 +55,7 @@ final class Admin {
 		add_submenu_page( self::PAGE, __( 'All forms', 'mrn-forms' ), __( 'All forms', 'mrn-forms' ), $capability, self::PAGE . '-forms', array( $this, 'render_forms' ) );
 		add_submenu_page( self::PAGE, __( 'New form', 'mrn-forms' ), __( 'New form', 'mrn-forms' ), $capability, self::PAGE . '-builder', array( $this, 'render_builder' ) );
 		add_submenu_page( self::PAGE, __( 'Inbox', 'mrn-forms' ), __( 'Inbox', 'mrn-forms' ), $capability, self::PAGE . '-entries', array( $this, 'render_entries' ) );
-		add_submenu_page( self::PAGE, __( 'Appointment schedules', 'mrn-forms' ), __( 'Appointment schedules', 'mrn-forms' ), 'manage_options', 'mrn-form-appointments', array( Appointment_Admin::class, 'page' ) );
+		add_submenu_page( self::PAGE, __( 'Appointment schedules', 'mrn-forms' ), __( 'Appointment schedules', 'mrn-forms' ), 'manage_options', 'mrn-form-appointments', array( $this, 'render_appointments' ) );
 		add_submenu_page( self::PAGE, __( 'MRN Forms settings', 'mrn-forms' ), __( 'Settings', 'mrn-forms' ), $capability, self::PAGE . '-settings', array( $this, 'render_settings' ) );
 		add_submenu_page(
 			'mrn-form',
@@ -83,6 +83,11 @@ final class Admin {
 			return;
 		}
 		wp_enqueue_style( 'mrnf-admin', MRNF_URL . 'assets/css/admin.css', array(), MRNF_VERSION );
+		if ( str_contains( $hook, 'mrn-form-appointments' ) ) {
+			wp_enqueue_style( 'mrnf-week', MRNF_URL . 'assets/css/appointments.css', array( 'mrnf-admin' ), '1.0.0' );
+			wp_enqueue_script( 'mrnf-week', MRNF_URL . 'assets/js/appointments.js', array(), '1.0.0', true );
+			return;
+		}
 		Location_UI::assets( 'editor' );
 		wp_enqueue_script( 'mrnf-admin', MRNF_URL . 'assets/js/admin.js', array( 'mrnf-location-editor' ), MRNF_VERSION, true );
 		wp_localize_script(
@@ -519,6 +524,18 @@ final class Admin {
 		<?php
 	}
 
+	/** Display schedules in the shared Forms workspace. */
+	public function render_appointments(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$this->header( 'appointments', __( 'Appointment schedules', 'mrn-forms' ) );
+		echo '<main class="mrnf-admin__content">';
+		Appointment_Admin::page();
+		echo '</main>';
+		$this->footer();
+	}
+
 	/**
 	 * Persist a builder form.
 	 *
@@ -888,6 +905,9 @@ final class Admin {
 			'settings'  => array( self::PAGE . '-settings', __( 'Settings', 'mrn-forms' ) ),
 			'support'   => array( self::PAGE . '-support', 'پشتیبانی' ),
 		);
+		if ( current_user_can( 'manage_options' ) ) {
+			$tabs['appointments'] = array( self::PAGE . '-appointments', __( 'Appointments', 'mrn-forms' ) );
+		}
 		?>
 		<div class="wrap mrnf-admin" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
 			<header class="mrnf-admin__hero">

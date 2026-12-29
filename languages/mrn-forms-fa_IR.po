@@ -2072,3 +2072,94 @@ msgid ""
 msgstr ""
 "این لینک خصوصی را فقط به صاحب تقویم بدهید. ۳۰ دقیقه اعتبار دارد. پس از "
 "تأیید، صفحه را تازه‌سازی کنید."
+
+msgid "Appointments"
+msgstr "قرار ملاقات‌ها"
+
+msgid "Weekly hours"
+msgstr "ساعت‌های پذیرش"
+
+msgid ""
+"Turn on a day to set its hours. Use + to add up to three time ranges per "
+"day."
+msgstr ""
+"روزهای کاری را روشن کنید. با دکمهٔ + برای هر روز حداکثر سه بازه تعیین کنید."
+
+msgid "Appointment details"
+msgstr "مشخصات جلسه"
+
+msgid "From"
+msgstr "از"
+
+msgid "To"
+msgstr "تا"
+
+msgid "Closed"
+msgstr "تعطیل"
+
+msgid "Copy hours to other days"
+msgstr "کپی ساعت‌ها برای روزهای دیگر"
+
+msgid "This replaces the hours on the selected days."
+msgstr "ساعات انتخاب‌شده جایگزین ساعت‌های قبلی این روزها می‌شود."
+
+msgid "Remove hours"
+msgstr "حذف بازه"
+
+msgid "Add hours"
+msgstr "افزودن بازه"
+
+msgid ""
+"Select at least one day and check for overlapping hours, short periods or "
+"missing breaks."
+msgstr ""
+"حداقل یک روز را انتخاب کنید. طول بازه‌ها، هم‌پوشانی و فاصلهٔ جلسات را بررسی "
+"کنید."
+
+msgid "Connected"
+msgstr "متصل"
+
+msgid "Awaiting approval"
+msgstr "منتظر تأیید"
+
+msgid "Not connected"
+msgstr "متصل نیست"
+
+msgid "Enable bookings"
+msgstr "فعال‌سازی رزرو"
+
+msgid "Private link"
+msgstr "لینک خصوصی"
+
+msgid "Copy private link"
+msgstr "کپی لینک خصوصی"
+
+msgid ""
+"Save your hours first. Connect Google when you are ready to accept bookings."
+msgstr ""
+"می‌توانید ابتدا ساعت‌ها را ذخیره کنید و بعد برای فعال‌سازی رزرو، حساب گوگل "
+"را متصل کنید."
+
+msgid "Connection settings"
+msgstr "تنظیمات اتصال"
+
+msgid "Redirect URI for Google Cloud"
+msgstr "نشانی بازگشت برای Google Cloud"
+
+msgid "Copy redirect URI"
+msgstr "کپی نشانی بازگشت"
+
+msgid "Booking rules and emails"
+msgstr "شرایط رزرو و ایمیل‌ها"
+
+msgid "Save schedule"
+msgstr "ذخیرهٔ برنامه"
+
+msgid "Schedule saved."
+msgstr "برنامه ذخیره شد."
+
+msgid "Check the start and end times. Use separate, ordered time ranges."
+msgstr "ساعت‌های شروع و پایان را به‌ترتیب و بدون هم‌پوشانی وارد کنید."
+
+msgid "Apply"
+msgstr "اعمال"

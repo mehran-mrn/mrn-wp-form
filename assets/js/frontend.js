@@ -110,7 +110,7 @@
       field.classList.add('is-invalid');
       var message = field.querySelector('.mrnf-field__error');
       if (message) { message.textContent = errors[key]; }
-      var control = field.querySelector('.mrnf-picker-trigger') || field.querySelector('input:not([type="hidden"]), select, textarea');
+      var control = field.querySelector('.mrnf-picker-trigger, .mrnf-schedule') || field.querySelector('input:not([type="hidden"]), select, textarea');
       if (control) {
         control.setAttribute('aria-invalid', 'true');
         control.setAttribute('aria-describedby', message ? message.id : '');
@@ -413,6 +413,152 @@
     }
   }
 
+  function setupSchedule(select) {
+    if (!window.Intl || !Intl.DateTimeFormat) { return; }
+    var fa = select.matches(':lang(fa)');
+    var locale = fa ? 'fa-IR-u-ca-gregory' : 'en-US';
+    function format(options) {
+      options.timeZone = select.dataset.scheduleZone;
+      return new Intl.DateTimeFormat(locale, options).format;
+    }
+    var days = [];
+    try {
+      var full = format({weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+      var weekday = format({weekday: 'short'});
+      var number = format({day: 'numeric'});
+      var month = format({month: 'short'});
+      var clock = format({hour: 'numeric', minute: '2-digit', hour12: !fa});
+      Array.from(select.options).forEach(function (option) {
+        if (!option.value) { return; }
+        var date = new Date(Number(option.value) * 1000);
+        var title = full(date);
+        var day = days[days.length - 1];
+        if (!day || day.title !== title) {
+          day = {title: title, weekday: weekday(date), number: number(date), month: month(date), times: []};
+          days.push(day);
+        }
+        day.times.push({option: option, text: clock(date)});
+      });
+    } catch (error) { return; } // Keep the native control if the browser lacks this time zone.
+    if (!days.length) { return; }
+
+    function add(parent, tag, className, text) {
+      var item = document.createElement(tag);
+      item.className = className;
+      if (text) { item.textContent = text; }
+      if (tag === 'button') { item.type = 'button'; }
+      parent.appendChild(item);
+      return item;
+    }
+    var box = document.createElement('div');
+    box.className = 'mrnf-schedule';
+    box.tabIndex = -1;
+    box.setAttribute('role', 'group');
+    var label = select.labels[0];
+    box.setAttribute('aria-label', label.textContent);
+    var row = add(box, 'div', 'mrnf-dates');
+    var prev = add(row, 'button', 'mrnf-arrow', '‹');
+    var strip = add(row, 'div', 'mrnf-days');
+    var next = add(row, 'button', 'mrnf-arrow', '›');
+    prev.setAttribute('aria-label', fa ? 'روزهای قبل' : 'Earlier dates');
+    next.setAttribute('aria-label', fa ? 'روزهای بعد' : 'Later dates');
+    var heading = add(box, 'div', 'mrnf-day-title');
+    heading.setAttribute('aria-live', 'polite');
+    var grid = add(box, 'div', 'mrnf-hours');
+    var footer = add(box, 'div', 'mrnf-selection');
+    var summary = add(footer, 'span', '');
+    summary.setAttribute('role', 'status');
+    var clear = add(footer, 'button', 'mrnf-clear', fa ? 'پاک کردن' : 'Clear');
+    var current = 0;
+    var start = 0;
+    var size = 5;
+
+    function choose(value) {
+      if (select.value === value) { return; }
+      select.value = value;
+      select.dispatchEvent(new Event('input', {bubbles: true}));
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    function highlight() {
+      Array.from(grid.children).forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.value === select.value));
+      });
+      summary.textContent = select.value ? '✓ ' + select.selectedOptions[0].text : (select.required ? '' : select.options[0].text);
+      clear.hidden = !select.value;
+      footer.hidden = !select.value && select.required;
+    }
+    function paint(focus) {
+      strip.textContent = '';
+      prev.disabled = start === 0;
+      next.disabled = start + size >= days.length;
+      days.slice(start, start + size).forEach(function (day, offset) {
+        var button = add(strip, 'button', 'mrnf-day');
+        button.setAttribute('aria-label', day.title);
+        button.setAttribute('aria-pressed', String(current === start + offset));
+        add(button, 'span', '', day.weekday);
+        add(button, 'strong', '', day.number);
+        add(button, 'span', '', day.month);
+        button.onclick = function () { openDay(start + offset); };
+      });
+      heading.textContent = days[current].title;
+      grid.textContent = '';
+      days[current].times.forEach(function (slot) {
+        var button = add(grid, 'button', '', slot.text);
+        button.value = slot.option.value;
+        button.setAttribute('aria-label', slot.option.text);
+        button.onclick = function () { choose(button.value); };
+      });
+      highlight();
+      if (focus) { strip.children[current - start].focus({preventScroll: true}); }
+    }
+    function openDay(index) {
+      if (index !== current) {
+        current = index;
+        choose('');
+      }
+      paint(true);
+    }
+    prev.onclick = function () { start = Math.max(0, start - size); openDay(start); };
+    next.onclick = function () { start += size; openDay(start); };
+    clear.onclick = function () { choose(''); grid.firstChild.focus(); };
+    function restore() {
+      current = Math.max(0, days.findIndex(function (day) {
+        return day.times.some(function (slot) { return slot.option.selected; });
+      }));
+      start = Math.floor(current / size) * size;
+      paint(false);
+    }
+    select.after(box);
+    restore();
+    select.hidden = true;
+    label.removeAttribute('for');
+    label.onclick = function () { strip.children[current - start].focus(); };
+    select.mrnfSyncPicker = restore;
+    select.addEventListener('invalid', function (event) { event.preventDefault(); });
+    select.addEventListener('change', function () {
+      highlight();
+      if (select.value) {
+        var field = select.closest('[data-mrnf-field]');
+        field.classList.remove('is-invalid');
+        field.querySelector('.mrnf-field__error').textContent = '';
+        box.removeAttribute('aria-invalid');
+        box.removeAttribute('aria-describedby');
+      }
+    });
+    select.form.addEventListener('reset', function () { window.setTimeout(restore, 0); });
+    window.addEventListener('pageshow', restore);
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var count = box.clientWidth < 400 ? 3 : 5;
+        if (count === size) { return; }
+        size = count;
+        start = Math.floor(current / size) * size;
+        paint(false);
+      }).observe(box);
+    }
+  }
+
+  document.querySelectorAll('[data-mrnf-form] select[data-schedule-zone]').forEach(setupSchedule);
   document.querySelectorAll('[data-mrnf-form] select[data-mrnf-picker="dialog"]').forEach(setupPicker);
   document.querySelectorAll('[data-mrnf-form]').forEach(function (form) {
     var initialNotice = form.querySelector('.mrnf-form__notice');
