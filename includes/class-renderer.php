@@ -172,6 +172,10 @@ final class Renderer {
 		$attrs   .= $field['placeholder'] ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : '';
 		$rules    = (array) $field['validation'];
 		if ( 'calendar' === $type ) {
+			if ( ! empty( $field['schedule'] ) ) {
+				Appointments::render( $field, $id );
+				return;
+			}
 			Calendar::render( $field['calendarUrl'] ?? '', $field['label'], $field['calendarStyle'] ?? 'outline', $field['calendarColor'] ?? '' );
 			return;
 		}

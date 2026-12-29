@@ -158,9 +158,12 @@ final class Field_Registry {
 			$field['calendarStyle'] = in_array( $style, Calendar::STYLES, true ) ? $style : 'outline';
 			$field['calendarColor'] = sanitize_hex_color( (string) ( $input['calendarColor'] ?? '' ) ) ?? '';
 			$field['calendarUrl']   = trim( (string) ( $input['calendarUrl'] ?? '' ) );
-			$field['required']      = false;
-			$field['validation']    = self::sanitize_validation( array() );
-			$field['default']       = '';
+			foreach ( array( 'schedule', 'guestEmail', 'guestName', 'guestPhone' ) as $map ) {
+				$field[ $map ] = sanitize_key( $input[ $map ] ?? '' );
+			}
+			$field['required']   = ! empty( $field['schedule'] ) && ! empty( $input['required'] );
+			$field['validation'] = self::sanitize_validation( array() );
+			$field['default']    = '';
 		}
 		if ( 'location' === $type ) {
 			$field['location'] = Location::normalize( (array) ( $input['location'] ?? array() ) );

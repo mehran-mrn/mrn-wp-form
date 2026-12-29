@@ -90,10 +90,19 @@ final class Form_Repository {
 		if ( '' === $title ) {
 			return new \WP_Error( 'mrnf_title_required', __( 'The form title is required.', 'mrn-forms' ) );
 		}
-		$fields    = Field_Registry::normalize_many( (array) ( $data['fields'] ?? array() ) );
-		$schedules = array();
+		$fields     = Field_Registry::normalize_many( (array) ( $data['fields'] ?? array() ) );
+		$schedules  = array();
+		$integrated = false;
+		$maps       = array_column( $fields, null, 'key' );
 		foreach ( $fields as $index => $field ) {
 			if ( 'calendar' !== $field['type'] ) {
+				continue;
+			}
+			if ( ! empty( $field['schedule'] ) ) {
+				if ( $integrated || empty( Appointments::profiles()[ $field['schedule'] ] ) || 'email' !== ( $maps[ $field['guestEmail'] ]['type'] ?? '' ) || ( $field['guestName'] && ! in_array( $maps[ $field['guestName'] ]['type'] ?? '', array( 'name', 'text' ), true ) ) || ( $field['guestPhone'] && ! in_array( $maps[ $field['guestPhone'] ]['type'] ?? '', array( 'tel', 'phone', 'text' ), true ) ) ) {
+					return new \WP_Error( 'mrnf_schedule', __( 'Use one connected schedule per form with valid field mappings.', 'mrn-forms' ) );
+				}
+				$integrated = true;
 				continue;
 			}
 			$link                 = $field['calendarUrl'];
@@ -105,6 +114,9 @@ final class Form_Repository {
 			$fields[ $index ]['calendarUrl'] = $schedules[ $link ];
 		}
 		$settings = $this->sanitize_form_settings( (array) ( $data['settings'] ?? array() ) );
+		if ( $integrated && empty( $settings['storeEntries'] ) ) {
+			return new \WP_Error( 'mrnf_store', __( 'Enable entry storage to use appointments.', 'mrn-forms' ) );
+		}
 		if ( $settings['dropboxEnabled'] ) {
 			$email = array_column( $fields, null, 'key' )[ $settings['dropboxEmail'] ] ?? array();
 			if ( ! $settings['storeEntries'] || 'email' !== ( $email['type'] ?? '' ) || empty( $email['required'] ) || ! empty( $email['condition']['enabled'] ) || ! is_email( $settings['dropboxAdmin'] ) ) {

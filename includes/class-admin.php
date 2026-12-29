@@ -55,6 +55,7 @@ final class Admin {
 		add_submenu_page( self::PAGE, __( 'All forms', 'mrn-forms' ), __( 'All forms', 'mrn-forms' ), $capability, self::PAGE . '-forms', array( $this, 'render_forms' ) );
 		add_submenu_page( self::PAGE, __( 'New form', 'mrn-forms' ), __( 'New form', 'mrn-forms' ), $capability, self::PAGE . '-builder', array( $this, 'render_builder' ) );
 		add_submenu_page( self::PAGE, __( 'Inbox', 'mrn-forms' ), __( 'Inbox', 'mrn-forms' ), $capability, self::PAGE . '-entries', array( $this, 'render_entries' ) );
+		add_submenu_page( self::PAGE, __( 'Appointment schedules', 'mrn-forms' ), __( 'Appointment schedules', 'mrn-forms' ), 'manage_options', 'mrn-form-appointments', array( Appointment_Admin::class, 'page' ) );
 		add_submenu_page( self::PAGE, __( 'MRN Forms settings', 'mrn-forms' ), __( 'Settings', 'mrn-forms' ), $capability, self::PAGE . '-settings', array( $this, 'render_settings' ) );
 		add_submenu_page(
 			'mrn-form',
@@ -88,10 +89,12 @@ final class Admin {
 			'mrnf-admin',
 			'mrnfAdmin',
 			array(
-				'fieldTypes'   => Field_Registry::all(),
-				'starterField' => Field_Registry::normalize( 'text' ),
-				'direction'    => is_rtl() ? 'rtl' : 'ltr',
-				'i18n'         => array(
+				'scheduleGuide' => Appointment_Admin::guide(),
+				'schedules'     => Appointment_Admin::choices(),
+				'fieldTypes'    => Field_Registry::all(),
+				'starterField'  => Field_Registry::normalize( 'text' ),
+				'direction'     => is_rtl() ? 'rtl' : 'ltr',
+				'i18n'          => array(
 					'addChoice'                 => __( 'Add option', 'mrn-forms' ),
 					'allowedExtensions'         => __( 'Allowed extensions', 'mrn-forms' ),
 					'addAlternativeField'       => __( 'Add another input field before using a dependent requirement.', 'mrn-forms' ),
@@ -121,6 +124,10 @@ final class Admin {
 					'emptyCanvas'               => __( 'Drag fields from the sidebar or click them.', 'mrn-forms' ),
 					/* translators: %d: Number of fields in the form. */
 					'fieldCount'                => __( '%d fields', 'mrn-forms' ),
+					'schedule'                  => __( 'Booking method or schedule', 'mrn-forms' ),
+					'guestEmail'                => __( 'Guest email field key', 'mrn-forms' ),
+					'guestName'                 => __( 'Guest name field key (optional)', 'mrn-forms' ),
+					'guestPhone'                => __( 'Phone field key (required for a booking if mapped)', 'mrn-forms' ),
 					'calendarUrl'               => __( 'Google Calendar appointment schedule URL', 'mrn-forms' ),
 					'calendarHelp'              => __( 'Paste a public booking link. Appointments are confirmed in Google Calendar separately from submitting the form.', 'mrn-forms' ),
 					'calendarStyle'             => __( 'Button style', 'mrn-forms' ),
@@ -794,7 +801,10 @@ final class Admin {
 		<main class="mrnf-admin__content">
 			<div class="mrnf-detail-head"><a class="mrnf-button" href="<?php echo esc_url( $this->page_url( 'entries' ) ); ?>"><?php echo esc_html( is_rtl() ? '→' : '←' ); ?> <?php esc_html_e( 'Back to inbox', 'mrn-forms' ); ?></a><div><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span>#<?php echo esc_html( (string) $entry['id'] ); ?></span></div></div>
 			<?php Dropbox_Admin::entry( Database::decode( $entry['dropbox_json'] ?? '' ) ); ?>
-			<?php Notification_History::render( $entry, $form ); ?>
+			<?php
+			Appointment_Admin::entry( $entry );
+			Notification_History::render( $entry, $form );
+			?>
 			<section class="mrnf-detail-grid">
 				<article class="mrnf-panel"><div class="mrnf-panel__head"><div><span><?php esc_html_e( 'Responses', 'mrn-forms' ); ?></span><h2><?php echo esc_html( $form['title'] ?? __( 'Deleted form', 'mrn-forms' ) ); ?></h2></div></div><dl class="mrnf-entry-values">
 				<?php
@@ -843,7 +853,12 @@ final class Admin {
 		foreach ( $entries as $entry ) :
 			$preview = array_slice( $entry['values'], 0, 2, true );
 			?>
-			<tr class="<?php echo 'unread' === $entry['status'] ? 'is-unread' : ''; ?>"><td><?php echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><td><a class="mrnf-table__title" href="<?php echo esc_url( add_query_arg( 'entry_id', $entry['id'], $this->page_url( 'entries' ) ) ); ?>"><?php echo esc_html( $entry['form_title'] ?? '#' . $entry['form_id'] ); ?></a><small>#<?php echo esc_html( (string) $entry['id'] ); ?></small></td><td><?php Notification_History::summary( $history[ $entry['id'] ] ?? array() ); ?></td><td><span class="mrnf-entry-preview">
+			<tr class="<?php echo 'unread' === $entry['status'] ? 'is-unread' : ''; ?>"><td>
+			<?php
+			Appointment_Admin::entry( $entry, true );
+			echo $this->status_badge( $entry['status'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			?>
+			</td><td><a class="mrnf-table__title" href="<?php echo esc_url( add_query_arg( 'entry_id', $entry['id'], $this->page_url( 'entries' ) ) ); ?>"><?php echo esc_html( $entry['form_title'] ?? '#' . $entry['form_id'] ); ?></a><small>#<?php echo esc_html( (string) $entry['id'] ); ?></small></td><td><?php Notification_History::summary( $history[ $entry['id'] ] ?? array() ); ?></td><td><span class="mrnf-entry-preview">
 			<?php
 			foreach ( $preview as $value ) :
 				?>

@@ -145,6 +145,7 @@
   }
 
   function calendarPreview(field) {
+    if (field.schedule) return '<select disabled><option>'+escapeHtml(field.label)+'</option></select>';
     var ink = [field.calendarColor, settings.primaryColor, '#175858'].find(function (color) {
       return /^#[a-f0-9]{6}$/i.test(color || '');
     });
@@ -328,6 +329,17 @@
     html += input(field.type === 'calendar' ? i18n.calendarButton : i18n.fieldLabel, 'label', field.label);
     html += input(i18n.uniqueKey, 'key', field.key, 'text', null, format(i18n.helpMergeTag, field.key));
     if (field.type === 'calendar') {
+      html += mrnfAdmin.scheduleGuide;
+      html += input(i18n.schedule, 'schedule', field.schedule || '', 'select', mrnfAdmin.schedules);
+      if (field.schedule) {
+        html += toggle(i18n.alwaysRequired, 'required', !!field.required);
+        ['guestEmail','guestName','guestPhone'].forEach(function(prop) {
+          var choices = fields.filter(function(item) {
+            return (prop === 'guestEmail' ? ['email'] : prop === 'guestName' ? ['text','name'] : ['text','phone','tel']).includes(item.type);
+          }).map(function(item) { return {value:item.key,label:item.label+' ('+item.key+')'}; });
+          html += input(i18n[prop], prop, field[prop] || '', 'select', [{value:'',label:'—'}].concat(choices));
+        });
+      } else {
       html += input(i18n.calendarUrl, 'calendarUrl', field.calendarUrl || '', 'text', null, i18n.calendarHelp);
       html += input(i18n.calendarStyle, 'calendarStyle', field.calendarStyle || 'outline', 'select', [
         { value: 'outline', label: i18n.calendarOutline }, { value: 'filled', label: i18n.calendarFilled },
@@ -336,6 +348,7 @@
       html += toggle(i18n.calendarCustom, 'calendarCustom', !!field.calendarColor);
       if (field.calendarColor) {
         html += input(i18n.calendarColor, 'calendarColor', field.calendarColor, 'color');
+      }
       }
       html += input(i18n.description, 'description', field.description);
     } else if (field.type === 'html' || field.type === 'heading') {
@@ -434,7 +447,10 @@
           }
 	        if (previousKey && previousKey !== value) {
 	          fields.forEach(function (candidate) {
-	            if (candidate.validation && candidate.validation.requiredWithout === previousKey) {
+	            ['guestEmail','guestName','guestPhone'].forEach(function(prop) {
+                if (candidate[prop] === previousKey) candidate[prop] = value;
+              });
+              if (candidate.validation && candidate.validation.requiredWithout === previousKey) {
 	              candidate.validation.requiredWithout = value;
 	            }
 	            if (candidate.condition && candidate.condition.field === previousKey) {
@@ -443,7 +459,7 @@
 	          });
 	        }
         sync();
-        if (control.dataset.fieldProp === 'condition.enabled' || control.dataset.fieldProp === 'calendarCustom') {
+        if (control.dataset.fieldProp === 'schedule' || control.dataset.fieldProp === 'condition.enabled' || control.dataset.fieldProp === 'calendarCustom') {
           renderInspector();
         }
         renderCanvas();

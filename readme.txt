@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.18.1
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,7 +146,11 @@ PHP, JavaScript, and CSS sources are included in the plugin. No build step is re
 
 == Optional Google Calendar booking ==
 
-Drag a Google Calendar field to the desired position, then paste a public appointment schedule URL in the field inspector. Repeat for additional schedules. Saving a short link sends that link to Google to obtain the schedule address. Opening the calendar loads Google Calendar in the visitor's browser. Google handles bookings separately from form submissions. MRN Forms does not read appointments or send form fields to Google. [Terms](https://policies.google.com/terms) and [Privacy](https://policies.google.com/privacy).
+Drag a Google Calendar field to the desired position, then paste a public appointment schedule URL in the field inspector. Repeat for additional schedules. Saving a short link sends that link to Google to obtain the schedule address. Opening the calendar loads Google Calendar in the visitor's browser. In public link mode Google handles booking separately and the form does not send guest details to Google.
+
+For integrated appointments, enable Google Calendar API and configure a web OAuth client under Forms > Appointment schedules. Use the exact redirect URI shown there. Save one profile per owned calendar and schedule, send the private authorization link to its owner, then enable bookings. Use a named IANA time zone. Configure weekdays, local hours, minutes per meeting, buffers, advance notice, booking window and closed dates. Select the profile on one Calendar field per stored form, map an email and optional name and phone fields, and choose whether a time is required. Clear any old schedule instructions. Disable external booking pages separately if all bookings must require the form.
+
+Google receives OAuth credentials and account identity for authorization, calendar ID and date ranges for free/busy checks, and guest email, optional name, event title and times for calendar invitations after entry storage. Phone numbers remain in the form. Calendar tokens are encrypted using WordPress salts. Requires OpenSSL. Exclude booking pages from full-page caching. Appointments use the selected calendar only. Use Inbox to move or cancel a confirmed booking. Changes made directly in Google are not synced back. Check Google before retrying uncertain requests. Deleting a form or entry does not cancel Google events. Disconnect locally and revoke access in Google to remove permissions. [Terms](https://policies.google.com/terms) and [Privacy](https://policies.google.com/privacy).
 
 == Screenshots ==
 
@@ -167,6 +171,9 @@ Each site administrator can register a scoped Dropbox App Folder app, allow publ
 In automatic mode the site sends a random reference, destination folder, year and optional deadline to Dropbox on submission. Dropbox receives uploaded documents directly. The integration does not send responses or email addresses to the Dropbox API. Do not collect the same documents through a regular file field. Anyone with the emailed link can submit files until the request closes. Deadlines require a compatible plan. Zero means no deadline. Closing requests and deleting documents are separate actions in Dropbox, including after disconnect or uninstall. Review mail logging and update your privacy notice before use. [Terms](https://www.dropbox.com/terms) and [Privacy](https://www.dropbox.com/privacy).
 
 == Changelog ==
+
+= 1.19.0 =
+* Add optional entry-based scheduling, calendar profiles, Google invitations and inbox controls for rescheduling and cancellation. Existing public booking links continue to work.
 
 = 1.18.1 =
 * Show the same shared Dropbox filename prefix and example in customer invitations and administrator emails.

@@ -1893,3 +1893,182 @@ msgstr "نمونه نام فایل"
 
 msgid "Upload invitation queued."
 msgstr "دعوت‌نامه بارگذاری در صف ارسال است."
+
+msgid "How to add Google Calendar"
+msgstr "راهنمای افزودن تقویم گوگل"
+
+msgid "Public link · booking happens on Google"
+msgstr "لینک مستقیم · رزرو در گوگل انجام می‌شود"
+
+msgid ""
+"In Google Calendar, create an appointment schedule. Under Booking pages, "
+"copy its public booking link."
+msgstr ""
+"در تقویم گوگل یک برنامهٔ ملاقات (Appointment schedule) بسازید. از بخش "
+"Booking pages لینک عمومی رزرو را کپی کنید."
+
+msgid ""
+"Add Google Calendar to your form. Select Public booking link, paste the "
+"link, then save and test. Visitors can book without submitting the form."
+msgstr ""
+"فیلد تقویم گوگل را به فرم اضافه کنید. گزینهٔ لینک عمومی رزرو را انتخاب کنید،"
+" لینک را بچسبانید، ذخیره و آزمایش کنید. در این روش رزرو بدون ارسال فرم هم "
+"ممکن است."
+
+msgid "Calendar API · book after form submission"
+msgstr "اتصال API · رزرو پس از ثبت فرم"
+
+msgid ""
+"In Google Cloud enable Calendar API, configure the OAuth audience and create"
+" a Web application client. Register the redirect URI shown in Appointment "
+"schedules. Add the calendar owner to Test users if testing."
+msgstr ""
+"در Google Cloud سرویس Calendar API را فعال کنید. مخاطبان OAuth را تعیین و یک"
+" کلاینت Web application بسازید. نشانی بازگشت صفحهٔ برنامه‌های ملاقات را ثبت "
+"کنید. در حالت آزمایش، صاحب تقویم را به Test users اضافه کنید."
+
+msgid ""
+"In Forms → Appointment schedules enter the owner email, client ID and "
+"secret. Choose hours and a time zone. Save, have the owner open the private "
+"link and approve, then reload, enable bookings and save."
+msgstr ""
+"در فرم‌ها ← برنامه‌های ملاقات، ایمیل صاحب تقویم، شناسه و کلید محرمانهٔ "
+"کلاینت، ساعت و منطقهٔ زمانی را ثبت کنید. لینک خصوصی را برای تأیید به صاحب "
+"تقویم بدهید. صفحه را تازه‌سازی و رزرو را فعال و ذخیره کنید."
+
+msgid ""
+"Add Email and Google Calendar to your form. Select the schedule and email "
+"field, choose whether a time is required, enable entry storage and save. "
+"Reload a previously open editor first."
+msgstr ""
+"ایمیل و تقویم گوگل را به فرم اضافه کنید. برنامه و فیلد ایمیل را انتخاب کنید،"
+" اجباری بودن زمان را مشخص و ذخیرهٔ ورودی‌ها را فعال کنید. فرم را ذخیره کنید."
+" اگر ویرایشگر از قبل باز بوده، ابتدا آن را تازه‌سازی کنید."
+
+msgid ""
+"Test a booking and check Inbox and Google Calendar. Disable old public "
+"booking links in Google if the form must always be submitted. Changes made "
+"in Google do not sync back."
+msgstr ""
+"یک رزرو آزمایشی انجام دهید و صندوق ورودی و تقویم گوگل را بررسی کنید. اگر ثبت"
+" فرم الزامی است، رزرو عمومی قبلی را در گوگل غیرفعال کنید. تغییر مستقیم در "
+"گوگل به فرم منتقل نمی‌شود."
+
+msgid "Appointment schedules"
+msgstr "برنامه‌های ملاقات"
+
+msgid "Public booking link"
+msgstr "لینک عمومی رزرو"
+
+msgid "Booking method or schedule"
+msgstr "روش رزرو یا برنامهٔ ملاقات"
+
+msgid "Guest email field key"
+msgstr "فیلد ایمیل مهمان"
+
+msgid "Guest name field key (optional)"
+msgstr "فیلد نام مهمان (اختیاری)"
+
+msgid "Phone field key (required for a booking if mapped)"
+msgstr "فیلد تلفن (در صورت انتخاب برای رزرو الزامی است)"
+
+msgid "Google Calendar"
+msgstr "تقویم گوگل"
+
+msgid "New schedule"
+msgstr "برنامهٔ جدید"
+
+msgid "Schedule name"
+msgstr "نام برنامه"
+
+msgid "Primary Google email"
+msgstr "ایمیل اصلی حساب گوگل"
+
+msgid "Owned calendar ID or primary"
+msgstr "شناسهٔ تقویم تحت مالکیت حساب یا primary"
+
+msgid "OAuth web client ID"
+msgstr "شناسهٔ کلاینت وب OAuth"
+
+msgid "Client secret (leave blank to keep)"
+msgstr "کلید محرمانهٔ کلاینت (برای حفظ مقدار خالی بگذارید)"
+
+msgid "Time zone (IANA)"
+msgstr "منطقهٔ زمانی (IANA)"
+
+msgid "Start time"
+msgstr "زمان شروع"
+
+msgid "End time"
+msgstr "زمان پایان"
+
+msgid "Meeting length in minutes"
+msgstr "مدت جلسه به دقیقه"
+
+msgid "Buffer in minutes"
+msgstr "فاصلهٔ جلسات به دقیقه"
+
+msgid "Minimum notice in minutes"
+msgstr "حداقل زمان تا جلسه به دقیقه"
+
+msgid "Days including today"
+msgstr "تعداد روزها با احتساب امروز"
+
+msgid "Closed dates (YYYY-MM-DD, comma separated)"
+msgstr "روزهای تعطیل (YYYY-MM-DD، با ویرگول انگلیسی جدا کنید)"
+
+msgid "Google invitation title"
+msgstr "عنوان دعوت‌نامهٔ گوگل"
+
+msgid "Host email subject (blank disables extra email)"
+msgstr "موضوع ایمیل میزبان (خالی برای غیرفعال کردن ایمیل اضافی)"
+
+msgid "Connected · enable bookings"
+msgstr "متصل · فعال‌سازی رزرو"
+
+msgid "Disconnect locally"
+msgstr "قطع اتصال در سایت"
+
+msgid "Available weekdays"
+msgstr "روزهای پذیرش"
+
+msgid "Choose a time"
+msgstr "انتخاب زمان"
+
+msgid "Reschedule"
+msgstr "تغییر زمان"
+
+msgid "Cancel appointment"
+msgstr "لغو جلسه"
+
+msgid "Confirm cancellation and notify guest"
+msgstr "تأیید لغو و اطلاع به مهمان"
+
+msgid "Contact me to arrange a time"
+msgstr "برای هماهنگی زمان با من تماس بگیرید"
+
+msgid ""
+"Your time is confirmed only after successful submission and calendar "
+"confirmation."
+msgstr "زمان جلسه پس از ارسال موفق فرم و تأیید تقویم قطعی می‌شود."
+
+msgid ""
+"Submit your request and we will contact you to arrange a time. No "
+"appointment is booked yet."
+msgstr ""
+"درخواست را ثبت کنید تا برای تعیین زمان با شما تماس بگیریم. هنوز جلسه‌ای رزرو"
+" نشده است."
+
+msgid ""
+"Use an OAuth web client with Google Calendar API enabled. Register this "
+"exact redirect URI."
+msgstr ""
+"از کلاینت وب OAuth با Calendar API فعال استفاده کنید. نشانی بازگشت زیر را "
+"دقیقاً ثبت کنید."
+
+msgid ""
+"Send this private link only to the calendar owner. It expires in 30 minutes."
+" Reload after authorization."
+msgstr ""
+"این لینک خصوصی را فقط به صاحب تقویم بدهید. ۳۰ دقیقه اعتبار دارد. پس از "
+"تأیید، صفحه را تازه‌سازی کنید."

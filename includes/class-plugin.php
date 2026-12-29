@@ -48,6 +48,9 @@ final class Plugin {
 	private function boot(): void {
 		I18n::register();
 		Activator::maybe_upgrade();
+		if ( is_admin() ) {
+			Appointment_Admin::register();
+		}
 		Notification_Queue::register();
 		$forms          = new Form_Repository();
 		$entries        = new Entry_Repository();

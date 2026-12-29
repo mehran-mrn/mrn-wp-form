@@ -61,6 +61,7 @@ final class Submission_Handler {
 		$raw              = isset( $request['mrnf'] ) && is_array( $request['mrnf'] ) ? wp_unslash( $request['mrnf'] ) : array();
 		$fields           = Form_Repository::public_fields( $form );
 		$result           = $this->validator->validate( $fields, $raw, $files );
+		$booking          = Appointments::validate( $fields, $raw, $result, $this->validator );
 		$pending          = $this->validate_files( $fields, $files, $result['values'], $result['errors'] );
 		$result['errors'] = apply_filters( 'mrnf_submission_errors', $result['errors'], $form, $result['values'] );
 		if ( $result['errors'] ) {
@@ -105,6 +106,7 @@ final class Submission_Handler {
 			}
 		}
 
+		$confirmed = $booking && Appointments::commit( (int) $entry_id, $booking );
 		do_action( 'mrnf_after_entry_created', $entry_id, $form, $values );
 		$email_results = $entry_id
 			? Notification_Queue::enqueue( $form, $values, (int) $entry_id )
@@ -133,6 +135,15 @@ final class Submission_Handler {
 			$response['redirect'] = esc_url_raw( (string) ( $filtered['redirect'] ?? $response['redirect'] ) );
 		}
 
+		if ( $booking ) {
+			$response['redirect'] = '';
+			$response['message']  = __( 'Your request was received but the appointment could not be confirmed. We will follow up.', 'mrn-forms' );
+			if ( $confirmed ) {
+				$profile = Appointments::profiles()[ $booking['profile'] ];
+				/* translators: %s: Local appointment date and time. */
+				$response['message'] = sprintf( __( 'Appointment confirmed for %s. Check your email for the calendar invitation.', 'mrn-forms' ), wp_date( 'D, M j, Y g:i A T', $booking['time'], new \DateTimeZone( $profile['zone'] ) ) );
+			}
+		}
 		return array_replace( $response, $registration );
 	}
 
