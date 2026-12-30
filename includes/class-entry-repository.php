@@ -42,8 +42,8 @@ final class Entry_Repository {
 	 */
 	public function create( int $form_id, array $values, array $attribution = array(), array $booking = array() ): int|\WP_Error {
 		global $wpdb;
-		$ip  = Submission_Handler::client_ip();
-		$row = array(
+		$ip      = Submission_Handler::client_ip();
+		$row     = array(
 			'form_id'          => $form_id,
 			'status'           => 'unread',
 			'values_json'      => Database::encode( $values ),
@@ -65,7 +65,7 @@ final class Entry_Repository {
 					'status'  => 'pending',
 				)
 			);
-			$formats[] = '%s';
+			$formats[]               = '%s';
 		}
 		$ok = $wpdb->insert( Database::table( 'entries' ), $row, $formats );
 		return false === $ok ? new \WP_Error( 'mrnf_entry_error', __( 'Unable to save your submission. Please try again.', 'mrn-forms' ) ) : (int) $wpdb->insert_id;

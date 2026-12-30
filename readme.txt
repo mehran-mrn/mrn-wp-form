@@ -4,7 +4,7 @@ Tags: form builder, contact form, conditional logic, email notifications, rtl
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.19.3
+Stable tag: 1.19.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -172,7 +172,7 @@ In automatic mode the site sends a random reference, destination folder, year an
 
 == Changelog ==
 
-= 1.19.3 =
+= 1.19.4 =
 * Include the appointment time, time zone and Google Calendar confirmation status in notification emails.
 
 = 1.19.2 =

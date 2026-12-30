@@ -13,7 +13,11 @@ defined( 'ABSPATH' ) || exit;
  * Resolve merge tags and build responsive HTML email documents.
  */
 final class Template_Engine {
-	/** @param array $appointment Stored calendar state for this delivery. */
+	/**
+	 * Prepare a renderer for one delivery.
+	 *
+	 * @param array $appointment Stored calendar state for this delivery.
+	 */
 	public function __construct( private array $appointment = array() ) {}
 
 	/** Include the booking even in custom receipts without {all_fields}. */
