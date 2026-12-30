@@ -37,9 +37,10 @@ final class Entry_Repository {
 	 * @param int                   $form_id Form ID.
 	 * @param array<string, mixed>  $values Submitted values.
 	 * @param array<string, string> $attribution First-touch traffic attribution.
+	 * @param array                 $booking Validated appointment request.
 	 * @return int|\WP_Error
 	 */
-	public function create( int $form_id, array $values, array $attribution = array() ): int|\WP_Error {
+	public function create( int $form_id, array $values, array $attribution = array(), array $booking = array() ): int|\WP_Error {
 		global $wpdb;
 		$ip  = Submission_Handler::client_ip();
 		$row = array(
@@ -53,7 +54,20 @@ final class Entry_Repository {
 			'attribution_json' => Database::encode( $attribution ),
 			'created_at'       => Database::now(),
 		);
-		$ok  = $wpdb->insert( Database::table( 'entries' ), $row, array( '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s' ) );
+		$formats = array( '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s' );
+		if ( $booking ) {
+			// Preserve the requested time even if the calendar connection is unavailable.
+			$row['appointment_json'] = Database::encode(
+				array(
+					'profile' => $booking['profile'],
+					'time'    => $booking['time'],
+					'label'   => $booking['label'],
+					'status'  => 'pending',
+				)
+			);
+			$formats[] = '%s';
+		}
+		$ok = $wpdb->insert( Database::table( 'entries' ), $row, $formats );
 		return false === $ok ? new \WP_Error( 'mrnf_entry_error', __( 'Unable to save your submission. Please try again.', 'mrn-forms' ) ) : (int) $wpdb->insert_id;
 	}
 

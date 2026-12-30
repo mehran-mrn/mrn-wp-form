@@ -89,7 +89,7 @@ final class Submission_Handler {
 		$attribution = Settings::get( 'collect_attribution', false ) ? Attribution::from_request( $request ) : array();
 		$entry_id    = 0;
 		if ( ! empty( $form['settings']['storeEntries'] ) ) {
-			$entry_id = $this->entries->create( $form_id, $values, $attribution );
+			$entry_id = $this->entries->create( $form_id, $values, $attribution, $booking );
 			if ( is_wp_error( $entry_id ) ) {
 				$this->remove_uploads( $attachments );
 				return $entry_id;
@@ -139,9 +139,8 @@ final class Submission_Handler {
 			$response['redirect'] = '';
 			$response['message']  = __( 'Your request was received but the appointment could not be confirmed. We will follow up.', 'mrn-forms' );
 			if ( $confirmed ) {
-				$profile = Appointments::profiles()[ $booking['profile'] ];
 				/* translators: %s: Local appointment date and time. */
-				$response['message'] = sprintf( __( 'Appointment confirmed for %s. Check your email for the calendar invitation.', 'mrn-forms' ), wp_date( 'D, M j, Y g:i A T', $booking['time'], new \DateTimeZone( $profile['zone'] ) ) );
+				$response['message'] = sprintf( __( 'Appointment confirmed for %s. Check your email for the calendar invitation.', 'mrn-forms' ), $booking['label'] );
 			}
 		}
 		return array_replace( $response, $registration );

@@ -138,6 +138,26 @@ if ( ! str_contains( $ltr_email, '<html dir="ltr">' ) || ! str_contains( $ltr_em
 	$errors[] = 'English email documents should render with LTR direction and alignment.';
 }
 
+if ( str_contains( $ltr_email, 'Google Calendar status' ) ) {
+	$errors[] = 'Ordinary forms should omit calendar details.';
+}
+$form['notifications'][1]['to'] = '{field:email}';
+$slot = 'Thu, Dec 31, 2026 4:45 PM EST';
+foreach ( array( 'confirmed' => 'Confirmed', 'pending' => 'Not confirmed', 'cancelled' => 'Cancelled' ) as $state => $expected ) {
+	$booking = array( 'time' => 1798753500, 'label' => $slot, 'status' => $state, 'event' => 'private-event-id' );
+	$mailer  = new Notification_Service( new Template_Engine( $booking ), new Entry_Repository() );
+	$sent_mail = array();
+	$mailer->send( $form, $values, 42 );
+	if ( 2 !== count( $sent_mail ) ) {
+		$errors[] = 'Expected both customer and admin appointment emails.';
+	}
+	foreach ( $sent_mail as $mail ) {
+		$text = strip_tags( $mail['body'] );
+		if ( 1 !== substr_count( $text, $slot ) || ! str_contains( $text, 'Google Calendar status: ' . $expected ) || str_contains( $text, 'private-event-id' ) ) {
+			$errors[] = 'Incorrect booking details for ' . $state;
+		}
+	}
+}
 $simulate_failure = true;
 $service->send( $form, $values, 42, $rows[0] );
 $last = end( $wpdb->inserts )['row'];

@@ -330,7 +330,7 @@ final class Notification_Queue {
 			self::finish( $row, 'failed', __( 'Entry unavailable or notification settings changed.', 'mrn-forms' ) );
 			return;
 		}
-		$templates = new Template_Engine();
+		$templates = new Template_Engine( Database::decode( $entry['appointment_json'] ?? '' ) );
 		$values    = $entry['values'];
 		if ( str_starts_with( $row['channel'], 'dropbox_' ) ) {
 			$stored = Database::decode( $entry['dropbox_json'] ?? '' );

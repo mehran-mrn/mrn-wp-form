@@ -2163,3 +2163,18 @@ msgstr "ساعت‌های شروع و پایان را به‌ترتیب و بد�
 
 msgid "Apply"
 msgstr "اعمال"
+
+msgid "Appointment time"
+msgstr "زمان جلسه"
+
+msgid "Google Calendar status"
+msgstr "وضعیت در تقویم گوگل"
+
+msgid "Confirmed"
+msgstr "تأیید شده"
+
+msgid "Cancelled"
+msgstr "لغو شده"
+
+msgid "Not confirmed"
+msgstr "تأیید نشده"

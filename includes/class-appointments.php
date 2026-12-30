@@ -131,6 +131,7 @@ final class Appointments {
 			return array(
 				'profile' => $field['schedule'],
 				'time'    => $time,
+				'label'   => wp_date( 'D, M j, Y g:i A T', $time, new \DateTimeZone( $profile['zone'] ) ),
 				'guest'   => array(
 					'email'       => $email,
 					'displayName' => is_string( $name ) ? sanitize_text_field( $name ) : '',
@@ -209,7 +210,9 @@ final class Appointments {
 						'{entry_id}' => (string) $id,
 					)
 				),
-				admin_url( 'admin.php?page=mrn-form-entries&entry_id=' . $id )
+				__( 'Appointment time', 'mrn-forms' ) . ': ' . $record['label'] . "\n"
+				. __( 'Google Calendar status', 'mrn-forms' ) . ': ' . ( 'confirmed' === $expected ? __( 'Confirmed', 'mrn-forms' ) : __( 'Cancelled', 'mrn-forms' ) )
+				. "\n\n" . admin_url( 'admin.php?page=mrn-form-entries&entry_id=' . $id )
 			);
 		}
 		return true;

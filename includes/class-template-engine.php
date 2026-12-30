@@ -13,6 +13,24 @@ defined( 'ABSPATH' ) || exit;
  * Resolve merge tags and build responsive HTML email documents.
  */
 final class Template_Engine {
+	/** @param array $appointment Stored calendar state for this delivery. */
+	public function __construct( private array $appointment = array() ) {}
+
+	/** Include the booking even in custom receipts without {all_fields}. */
+	private function appointment_details(): string {
+		if ( empty( $this->appointment['time'] ) ) {
+			return '';
+		}
+		$label  = $this->appointment['label'] ?? gmdate( 'D, M j, Y g:i A T', (int) $this->appointment['time'] );
+		$status = match ( $this->appointment['status'] ?? '' ) {
+			'confirmed' => __( 'Confirmed', 'mrn-forms' ),
+			'cancelled' => __( 'Cancelled', 'mrn-forms' ),
+			default     => __( 'Not confirmed', 'mrn-forms' ),
+		};
+		return '<p><strong>' . esc_html__( 'Appointment time', 'mrn-forms' ) . ':</strong> <span dir="ltr">' . esc_html( $label )
+			. '</span><br><strong>' . esc_html__( 'Google Calendar status', 'mrn-forms' ) . ':</strong> ' . esc_html( $status ) . '</p>';
+	}
+
 	/**
 	 * Replace merge tags.
 	 *
@@ -52,6 +70,7 @@ final class Template_Engine {
 	 * @return string
 	 */
 	public function email_document( string $subject, string $body ): string {
+		$body   .= $this->appointment_details();
 		$primary = Settings::get( 'primary_color', '#0b5e62' );
 		$accent  = Settings::get( 'accent_color', '#d9a04d' );
 		$brand   = Settings::get( 'brand_name', get_bloginfo( 'name' ) );

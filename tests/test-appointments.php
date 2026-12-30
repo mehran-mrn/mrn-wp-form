@@ -64,6 +64,7 @@ $busy=null;
 check_booking(!Appointments::commit(1,$record));
 $busy=[['start'=>gmdate('c',$time),'end'=>gmdate('c',$time+900)]];
 check_booking(!Appointments::commit(1,$record) && !$events);
+check_booking($wpdb->row['status']==='pending' && $wpdb->row['label']===wp_date('D, M j, Y g:i A T',$time,new DateTimeZone($profile['zone'])));
 $busy=[];
 check_booking(Appointments::commit(1,$record) && $wpdb->row['status']==='confirmed');
 check_booking(!str_contains($events[0]['body'],'1234567') && str_contains($events[0]['body'],'guest@example.com'));
